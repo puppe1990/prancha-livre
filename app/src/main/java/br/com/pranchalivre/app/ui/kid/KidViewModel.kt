@@ -18,11 +18,12 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -74,15 +75,27 @@ class KidViewModel(
     }
 
     fun advanceRoutine() {
-        val next = RoutineProgress.advance(routineState.value, steps.value.size)
         viewModelScope.launch {
-            settings.setRoutineProgress(next.stepIndex, today.value)
+            routineMutex.withLock {
+                val current = settings.current()
+                val state = RoutineProgress.normalize(
+                    stored = StoredRoutine(current.routineStepIndex, current.routineEpochDay),
+                    today = today.value,
+                    stepCount = steps.value.size,
+                )
+                val next = RoutineProgress.advance(state, steps.value.size)
+                settings.setRoutineProgress(next.stepIndex, today.value)
+            }
         }
     }
 
     fun resetRoutine() {
         viewModelScope.launch {
-            settings.setRoutineProgress(0, today.value)
+            routineMutex.withLock {
+                settings.setRoutineProgress(0, today.value)
+            }
         }
     }
+
+    private val routineMutex = Mutex()
 }

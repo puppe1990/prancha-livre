@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -41,6 +42,7 @@ fun CaregiverHost(container: AppContainer, onBackToKid: () -> Unit) {
     }
 
     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
         NavHost(navController = navController, startDestination = "home") {
             composable("home") {
                 CaregiverHomeScreen(
@@ -104,6 +106,7 @@ fun CaregiverHost(container: AppContainer, onBackToKid: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
+        }
         }
     }
 }

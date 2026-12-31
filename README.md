@@ -1,48 +1,86 @@
 # Prancha Livre
 
-App Android nativo de **comunicação alternativa (CAA) offline** para crianças autistas e não verbais: prancha que fala + rotina visual.
+App Android nativo de **comunicação alternativa (CAA) offline** para crianças autistas e não verbais: **prancha que fala + rotina visual**.
 
 - **Offline de verdade:** o app não declara a permissão `INTERNET`.
 - **Sem conta, sem anúncio, sem coleta** e sem SDK de rastreio.
-- **Modo criança:** tela cheia, sem menus, saída só com PIN.
+- **Modo criança:** tela cheia, sem menus, saída só com PIN (e screen pinning opcional).
 - **Voz:** TTS local em pt-BR e gravação da própria voz por cartão.
 - **Nada some:** cartões, fotos, voz e rotina são do usuário; exportar/importar em `.prancha.zip` e imprimir em PDF.
+- **Nativo:** Kotlin + Jetpack Compose, Room, DataStore; minSdk 26 (Android 8).
 
-## Status
+## O que tem no v1
 
-Design aprovado em `docs/superpowers/specs/2026-12-31-prancha-livre-design.md`. Implementação em andamento.
+- **Falar:** grade responsiva de cartões com emoji ou foto; toque fala o cartão e interrompe o anterior; funciona em tela dividida.
+- **Rotina:** passos do dia com "Agora" em destaque, botão "Feito ✓", tela "Fim" e reset automático em dia novo.
+- **Modo cuidador (PIN):** CRUD de cartões (foto da câmera/galeria, emoji, voz gravada até 5 s), edição da rotina (inclusive "puxar cartão"), teste de voz, "falar todas as figuras", volume, colunas, trava de tela, troca de PIN.
+- **Backup:** exportar/importar `.prancha.zip` (manifest versionado + imagens + áudios; import com prévia e backup automático do estado atual) e salvar PDF da prancha em A4.
+- **Privacidade:** dados e arquivos ficam em armazenamento privado do app; sem backup automático na nuvem; a única permissão é `RECORD_AUDIO`, pedida só ao gravar voz.
 
-## Requisitos para compilar
+Fora do v1: treino PECS gamificado, conta/sync/QR, timer visual por passo, relatórios, múltiplos perfis, iOS e publicação na Play Store.
 
-- JDK 17
-- Android SDK com `platforms;android-36` e `build-tools;36.0.0`
-- Android SDK em `ANDROID_HOME` ou `local.properties` (`sdk.dir=...`)
+## Como usar
+
+1. Instale o APK no aparelho Android 8+.
+2. No primeiro uso, faça o **teste de voz**, escolha começar com o vocabulário de 29 cartões (ou vazio), rotina de exemplo e crie um **PIN de 4 dígitos**.
+3. No modo criança, toque nos cartões para falar e use **Falar | Rotina** no topo.
+4. Para sair do modo criança, **segure o cadeado por 1,5 s** e digite o PIN.
+5. No modo cuidador, edite cartões/rotina, grave vozes, teste todas as figuras e exporte seu backup.
+
+## Como compilar
+
+Requisitos: JDK 17, Android SDK com `platforms;android-36` e `build-tools;36.0.0`.
 
 ```bash
 export JAVA_HOME=/caminho/para/jdk17
 export ANDROID_HOME=/caminho/para/android-sdk
-./gradlew test lint assembleDebug
+# ou crie local.properties com: sdk.dir=/caminho/para/android-sdk
+
+./gradlew testDebugUnitTest assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
 APK de debug: `app/build/outputs/apk/debug/app-debug.apk`.
 
-```bash
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
-
 ## Testes
 
 ```bash
-./gradlew test                      # testes JVM
-./gradlew connectedDebugAndroidTest # testes instrumentados (precisa de aparelho/emulador)
+./gradlew testDebugUnitTest lintDebug assembleDebug   # JVM + lint + build
+./gradlew connectedDebugAndroidTest                   # instrumentados (precisa de aparelho/emulador)
 ```
 
-## Estrutura
+- **JVM (35 testes):** rotina (avanço, fim, reset por dia, índice inválido), PIN (PBKDF2, salt, formato), fala (clipe > texto > rótulo), seed (29 cartões, 6 passos), manifest do backup (round-trip, versão, referências, assets) e segurança do zip (zip-slip, lista branca, limites).
+- **Instrumentados:** grade Falar (toque chama o cartão), rotina até "Fim" e reset, PIN correto/errado.
 
-- `app/` — aplicativo Android (Kotlin + Jetpack Compose)
-- `docs/superpowers/specs/` — design do v1
-- `docs/superpowers/plans/` — plano de implementação
+## Arquitetura
 
-## Escopo do v1
+```
+app/src/main/java/br/com/pranchalivre/app/
+  data/db/          Room: boards, cards, routines, routine_steps + DAOs
+  data/settings/    DataStore: PIN, board/rotina ativa, progresso, ajustes
+  data/assets/      Imagens (WebP ≤ 768 px) e áudios (AAC ≤ 5 s) privados
+  data/backup/      Codec do manifest, zip seguro, PDF (BoardPdfWriter)
+  data/PranchaRepository.kt
+  domain/           Modelos, RoutineProgress, PinLock, SpeechTarget, SeedContent
+  speech/           Speaker, AndroidSpeaker (TTS + clipe), ClipRecorder
+  platform/         ChildMode (imersivo, keep screen on, screen pinning), volume
+  ui/               Onboarding, Falar, Rotina, Modo cuidador, tema
+```
 
-Prancha que fala + rotina visual, modo cuidador com PIN, voz TTS + gravada, exportar/importar `.prancha.zip` e PDF. Fora do v1: treino PECS gamificado, conta/sync/QR, timer por passo, relatórios, iOS e publicação na Play Store.
+- DI manual via `AppContainer`; ViewModels expõem `StateFlow`.
+- O app **não pede `INTERNET`**. O manifesto pede apenas `RECORD_AUDIO` (além da permissão interna do AndroidX para receivers não exportados).
+- `AndroidSpeaker` inicializa `TextToSpeech` em pt-BR, usa `AudioAttributes` de acessibilidade, foco com ducking (`AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`), debounce de 400 ms e fallback para TTS se o clipe falhar.
+- Backup `.prancha.zip`: `manifest.json` com `schemaVersion: 1` + `images/` + `audio/`; importação valida tudo em diretório temporário, faz backup do estado atual (guarda os 3 últimos), copia assets com nomes novos e substitui o banco em transação.
+
+## Limitações conhecidas do v1
+
+- Uma prancha e uma rotina por aparelho; compartilhamento por QR/sync fica para depois (o export já está pronto).
+- Timer visual por passo e relatórios ficam para o v1.1.
+- Só pt-BR; sem iOS.
+- Screen pinning depende do fabricante; se falhar, o app segue em tela cheia com a trava interna por PIN.
+- PIN esquecido só recupera limpando os dados do app (o export é o backup).
+
+## Documentos
+
+- Spec: [`docs/superpowers/specs/2026-12-31-prancha-livre-design.md`](docs/superpowers/specs/2026-12-31-prancha-livre-design.md)
+- Plano: [`docs/superpowers/plans/2026-12-31-prancha-livre-v1.md`](docs/superpowers/plans/2026-12-31-prancha-livre-v1.md)
