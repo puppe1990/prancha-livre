@@ -50,34 +50,43 @@ fun VoiceScreen(vm: CaregiverViewModel, onBack: () -> Unit) {
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             SectionCard {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Motor de voz", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        "Motor de voz",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
                     Text(
                         text = voiceStateLabel(voiceState),
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.SemiBold
                     )
                     if (voiceState != VoiceState.READY) {
                         Text(
                             text = "Sem a voz em português, os cartões sem gravação ficam mudos.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.error,
+                            color = MaterialTheme.colorScheme.error
                         )
                     }
                     BigButton(
                         text = "Testar voz",
                         onClick = { vm.speakText("Teste de voz do Prancha Livre") },
                         modifier = Modifier.fillMaxWidth(),
-                        enabled = voiceState == VoiceState.READY,
+                        enabled = voiceState == VoiceState.READY
                     )
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         OutlinedButton(onClick = vm::refreshVoice, modifier = Modifier.weight(1f)) {
                             Text("Recarregar voz")
                         }
-                        OutlinedButton(onClick = { openTtsSettings(context) }, modifier = Modifier.weight(1f)) {
+                        OutlinedButton(onClick = {
+                            openTtsSettings(context)
+                        }, modifier = Modifier.weight(1f)) {
                             Text("Ajustes de voz")
                         }
                     }
@@ -86,20 +95,32 @@ fun VoiceScreen(vm: CaregiverViewModel, onBack: () -> Unit) {
 
             SectionCard {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Volume de mídia", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        "Volume de mídia",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
                     Text("Nível atual: $volumeText", style = MaterialTheme.typography.bodyLarge)
                     if (volumeMuted) {
                         Text(
                             text = "O volume está no zero. O app não muda o volume sozinho.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.error,
+                            color = MaterialTheme.colorScheme.error
                         )
                     }
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = vm::refreshVolume, modifier = Modifier.weight(1f)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = vm::refreshVolume,
+                            modifier = Modifier.weight(1f)
+                        ) {
                             Text("Atualizar")
                         }
-                        OutlinedButton(onClick = { openSoundSettings(context) }, modifier = Modifier.weight(1f)) {
+                        OutlinedButton(onClick = {
+                            openSoundSettings(context)
+                        }, modifier = Modifier.weight(1f)) {
                             Text("Ajustes de som")
                         }
                     }
@@ -108,15 +129,19 @@ fun VoiceScreen(vm: CaregiverViewModel, onBack: () -> Unit) {
 
             SectionCard {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Falar todas as figuras", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        "Falar todas as figuras",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
                     Text(
                         text = "Toca cada cartão em sequência (voz gravada ou TTS) e mostra o que falhou.",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyMedium
                     )
                     Button(
                         onClick = vm::runTestAll,
                         enabled = !testing,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(if (testing) "Testando…" else "Falar todas as figuras")
                     }
@@ -129,7 +154,7 @@ fun VoiceScreen(vm: CaregiverViewModel, onBack: () -> Unit) {
                             Text(
                                 text = "$okCount de ${currentResults.size} falaram.",
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.Bold
                             )
                             currentResults.forEach { result ->
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -140,16 +165,19 @@ fun VoiceScreen(vm: CaregiverViewModel, onBack: () -> Unit) {
                                         } else {
                                             MaterialTheme.colorScheme.error
                                         },
-                                        fontWeight = FontWeight.Bold,
+                                        fontWeight = FontWeight.Bold
                                     )
                                     Spacer(Modifier.width(8.dp))
                                     Column {
-                                        Text(result.label, style = MaterialTheme.typography.bodyLarge)
+                                        Text(
+                                            result.label,
+                                            style = MaterialTheme.typography.bodyLarge
+                                        )
                                         result.message?.let { message ->
                                             Text(
                                                 text = message,
                                                 style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.error,
+                                                color = MaterialTheme.colorScheme.error
                                             )
                                         }
                                     }

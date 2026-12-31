@@ -1,23 +1,18 @@
 package br.com.pranchalivre.app.speech
 
 import br.com.pranchalivre.app.domain.Card
-import kotlinx.coroutines.flow.StateFlow
 import java.io.File
+import kotlinx.coroutines.flow.StateFlow
 
 enum class VoiceState {
     LOADING,
     READY,
     LANGUAGE_MISSING,
     ENGINE_MISSING,
-    ERROR,
+    ERROR
 }
 
-data class TestResult(
-    val cardId: String,
-    val label: String,
-    val ok: Boolean,
-    val message: String? = null,
-)
+data class TestResult(val cardId: String, val label: String, val ok: Boolean, val message: String? = null)
 
 interface Speaker {
     val state: StateFlow<VoiceState>

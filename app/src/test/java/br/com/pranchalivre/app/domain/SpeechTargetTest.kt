@@ -13,7 +13,7 @@ class SpeechTargetTest {
         emoji = "💧",
         photoFile = null,
         audioFile = null,
-        position = 0,
+        position = 0
     )
 
     @Test

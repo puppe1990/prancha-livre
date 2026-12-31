@@ -50,7 +50,7 @@ fun KidBoard(
     onTap: (Card) -> Unit,
     cardHeight: Dp = 112.dp,
     imageHeight: Dp = 48.dp,
-    labelSize: Int = 19,
+    labelSize: Int = 19
 ) {
     if (cards.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
@@ -58,7 +58,7 @@ fun KidBoard(
                 text = "Sem cartões ainda.\nPeça a um adulto para abrir o cadeado e adicionar.",
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center,
-                color = PranchaColors.Cream.copy(alpha = 0.72f),
+                color = PranchaColors.Cream.copy(alpha = 0.72f)
             )
         }
         return
@@ -81,7 +81,7 @@ fun KidBoard(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             items(cards, key = { it.id }) { card ->
                 CardTile(
@@ -91,7 +91,7 @@ fun KidBoard(
                     onClick = { onTap(card) },
                     cardHeight = cardHeight,
                     imageHeight = imageHeight,
-                    labelSize = labelSize,
+                    labelSize = labelSize
                 )
             }
         }
@@ -106,7 +106,7 @@ private fun CardTile(
     onClick: () -> Unit,
     cardHeight: Dp,
     imageHeight: Dp,
-    labelSize: Int,
+    labelSize: Int
 ) {
     var flash by remember(card.id) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -133,13 +133,13 @@ private fun CardTile(
             .height(cardHeight)
             .testTag("card-${card.id}"),
         shape = RoundedCornerShape(20.dp),
-        color = if (highlighted) PranchaColors.Marigold else PranchaColors.Cream,
+        color = if (highlighted) PranchaColors.Marigold else PranchaColors.Cream
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
+                verticalArrangement = Arrangement.Center
             ) {
                 AssetImage(
                     imageKind = card.imageKind,
@@ -147,7 +147,7 @@ private fun CardTile(
                     photoFile = card.photoFile,
                     assets = assets,
                     modifier = Modifier.fillMaxWidth().height(imageHeight),
-                    emojiSize = labelSize + 17,
+                    emojiSize = labelSize + 17
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
@@ -158,13 +158,13 @@ private fun CardTile(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center,
-                    lineHeight = (labelSize + 2).sp,
+                    lineHeight = (labelSize + 2).sp
                 )
             }
             if (highlighted) {
                 SoundBars(
                     color = PranchaColors.Ink,
-                    modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                    modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)
                 )
             }
         }

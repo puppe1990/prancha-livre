@@ -11,21 +11,19 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun rememberGalleryPhotoPicker(
-    assets: AssetFiles,
-    onPicked: (String) -> Unit,
-    onError: (String) -> Unit,
-): () -> Unit {
+fun rememberGalleryPhotoPicker(assets: AssetFiles, onPicked: (String) -> Unit, onError: (String) -> Unit): () -> Unit {
     val scope = rememberCoroutineScope()
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            val result = withContext(Dispatchers.IO) { runCatching { assets.savePhotoFromUri(uri) } }
-            result.onSuccess(onPicked).onFailure {
-                onError(it.message ?: "Não foi possível usar essa imagem")
+    val launcher =
+        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri == null) return@rememberLauncherForActivityResult
+            scope.launch {
+                val result =
+                    withContext(Dispatchers.IO) { runCatching { assets.savePhotoFromUri(uri) } }
+                result.onSuccess(onPicked).onFailure {
+                    onError(it.message ?: "Não foi possível usar essa imagem")
+                }
             }
         }
-    }
     return {
         launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }

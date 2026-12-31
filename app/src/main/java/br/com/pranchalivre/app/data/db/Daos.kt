@@ -117,7 +117,7 @@ interface MaintenanceDao {
         boards: List<BoardEntity>,
         cards: List<CardEntity>,
         routines: List<RoutineEntity>,
-        steps: List<RoutineStepEntity>,
+        steps: List<RoutineStepEntity>
     ) {
         clearCards()
         clearSteps()

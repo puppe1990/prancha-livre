@@ -19,10 +19,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
-class PranchaArchive(
-    private val repository: PranchaRepository,
-    private val assets: AssetFiles,
-) {
+class PranchaArchive(private val repository: PranchaRepository, private val assets: AssetFiles) {
     data class ImportPreview(
         val boards: Int,
         val cards: Int,
@@ -30,7 +27,7 @@ class PranchaArchive(
         val steps: Int,
         val photos: Int,
         val audios: Int,
-        val manifest: PranchaManifest,
+        val manifest: PranchaManifest
     )
 
     data class ImportSummary(val preview: ImportPreview)
@@ -39,9 +36,13 @@ class PranchaArchive(
         val snapshot = repository.snapshot()
         val manifest = snapshot.toManifest(exportedAt = OffsetDateTime.now().toString())
         val entries = LinkedHashMap<String, ByteArray>()
-        entries[ArchiveSafety.MANIFEST_NAME] = PranchaArchiveCodec.encode(manifest).toByteArray(Charsets.UTF_8)
+        entries[ArchiveSafety.MANIFEST_NAME] =
+            PranchaArchiveCodec.encode(manifest).toByteArray(Charsets.UTF_8)
 
-        val photoNames = (snapshot.cards.mapNotNull { it.photoFile } + snapshot.routineSteps.mapNotNull { it.photoFile }).toSet()
+        val photoNames = (
+            snapshot.cards.mapNotNull { it.photoFile } +
+                snapshot.routineSteps.mapNotNull { it.photoFile }
+            ).toSet()
         photoNames.forEach { name ->
             val file = assets.imageFile(name)?.takeIf { it.isFile }
                 ?: throw ArchiveValidationException("Foto ausente no aparelho: images/$name")
@@ -82,14 +83,18 @@ class PranchaArchive(
         try {
             manifest.referencedPhotoEntries().forEach { entryName ->
                 val data = extracted.files[entryName]
-                    ?: throw ArchiveValidationException("Foto referenciada não está no zip: '$entryName'")
+                    ?: throw ArchiveValidationException(
+                        "Foto referenciada não está no zip: '$entryName'"
+                    )
                 val newName = assets.savePhotoBytes(data)
                 photoMap[entryName] = "images/$newName"
                 createdPhotos += newName
             }
             manifest.referencedAudioEntries().forEach { entryName ->
                 val data = extracted.files[entryName]
-                    ?: throw ArchiveValidationException("Áudio referenciado não está no zip: '$entryName'")
+                    ?: throw ArchiveValidationException(
+                        "Áudio referenciado não está no zip: '$entryName'"
+                    )
                 val newName = assets.saveAudioBytes(data)
                 audioMap[entryName] = "audio/$newName"
                 createdAudios += newName
@@ -104,10 +109,7 @@ class PranchaArchive(
         return ImportSummary(toPreview(manifest))
     }
 
-    private data class Extracted(
-        val manifest: PranchaManifest,
-        val files: Map<String, ByteArray>,
-    )
+    private data class Extracted(val manifest: PranchaManifest, val files: Map<String, ByteArray>)
 
     private fun extract(bytes: ByteArray): Extracted {
         if (bytes.isEmpty()) throw ArchiveValidationException("Arquivo vazio")
@@ -141,7 +143,9 @@ class PranchaArchive(
         val manifestBytes = files[ArchiveSafety.MANIFEST_NAME]
             ?: throw ArchiveValidationException("manifest.json ausente no zip")
         if (manifestBytes.size > MAX_MANIFEST_BYTES) {
-            throw ArchiveValidationException("manifest.json grande demais: ${manifestBytes.size} bytes (máx $MAX_MANIFEST_BYTES)")
+            throw ArchiveValidationException(
+                "manifest.json grande demais: ${manifestBytes.size} bytes (máx $MAX_MANIFEST_BYTES)"
+            )
         }
         val manifest = PranchaArchiveCodec.decode(manifestBytes.toString(Charsets.UTF_8))
         verifyAssets(manifest, files)
@@ -151,14 +155,18 @@ class PranchaArchive(
     private fun verifyAssets(manifest: PranchaManifest, files: Map<String, ByteArray>) {
         manifest.referencedPhotoEntries().forEach { entryName ->
             val data = files[entryName]
-                ?: throw ArchiveValidationException("Foto referenciada não está no zip: '$entryName'")
+                ?: throw ArchiveValidationException(
+                    "Foto referenciada não está no zip: '$entryName'"
+                )
             if (!isValidImage(data)) {
                 throw ArchiveValidationException("Imagem inválida no zip: '$entryName'")
             }
         }
         manifest.referencedAudioEntries().forEach { entryName ->
             val data = files[entryName]
-                ?: throw ArchiveValidationException("Áudio referenciado não está no zip: '$entryName'")
+                ?: throw ArchiveValidationException(
+                    "Áudio referenciado não está no zip: '$entryName'"
+                )
             if (data.isEmpty()) throw ArchiveValidationException("Áudio vazio no zip: '$entryName'")
         }
     }
@@ -179,7 +187,7 @@ class PranchaArchive(
             total += read
             if (total > ArchiveSafety.MAX_ENTRY_BYTES) {
                 throw ArchiveValidationException(
-                    "Entrada grande demais: '$name' excede ${ArchiveSafety.MAX_ENTRY_BYTES} bytes",
+                    "Entrada grande demais: '$name' excede ${ArchiveSafety.MAX_ENTRY_BYTES} bytes"
                 )
             }
             output.write(buffer, 0, read)
@@ -209,7 +217,7 @@ class PranchaArchive(
         steps = manifest.routineSteps.size,
         photos = manifest.referencedPhotoEntries().size,
         audios = manifest.referencedAudioEntries().size,
-        manifest = manifest,
+        manifest = manifest
     )
 
     private companion object {

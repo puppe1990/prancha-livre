@@ -5,7 +5,6 @@ object SeedContent {
     const val BOARD_NAME = "Falar"
     const val ROUTINE_ID = "routine-dia"
     const val ROUTINE_NAME = "Rotina do dia"
-    const val routineName = ROUTINE_NAME
 
     val board = Board(id = BOARD_ID, name = BOARD_NAME, position = 0)
     val routine = Routine(id = ROUTINE_ID, name = ROUTINE_NAME)
@@ -39,7 +38,7 @@ object SeedContent {
         seedCard(26, "sapato", "👟"),
         seedCard(27, "escovar o dente", "🪥"),
         seedCard(28, "abraço", "🤗"),
-        seedCard(29, "casa", "🏠"),
+        seedCard(29, "casa", "🏠")
     )
 
     val routineSteps: List<RoutineStep> = listOf(
@@ -48,7 +47,7 @@ object SeedContent {
         seedStep(3, "Folhas", "📄"),
         seedStep(4, "Banho", "🛁"),
         seedStep(5, "McDonald's", "🍟"),
-        seedStep(6, "Voltar para casa", "🏠"),
+        seedStep(6, "Voltar para casa", "🏠")
     )
 
     private fun seedCard(position: Int, label: String, emoji: String): Card = Card(
@@ -60,7 +59,7 @@ object SeedContent {
         emoji = emoji,
         photoFile = null,
         audioFile = null,
-        position = position - 1,
+        position = position - 1
     )
 
     private fun seedStep(position: Int, label: String, emoji: String): RoutineStep = RoutineStep(
@@ -70,6 +69,6 @@ object SeedContent {
         imageKind = ImageKind.EMOJI,
         emoji = emoji,
         photoFile = null,
-        position = position - 1,
+        position = position - 1
     )
 }

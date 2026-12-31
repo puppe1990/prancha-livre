@@ -54,12 +54,7 @@ import kotlinx.coroutines.withContext
 private const val MAX_RECORD_SECONDS = 5
 
 @Composable
-fun CardEditScreen(
-    vm: CaregiverViewModel,
-    assets: AssetFiles,
-    cardId: String?,
-    onBack: () -> Unit,
-) {
+fun CardEditScreen(vm: CaregiverViewModel, assets: AssetFiles, cardId: String?, onBack: () -> Unit) {
     val cards by vm.cards.collectAsStateWithLifecycle()
     val existing = remember(cardId, cards) { cards.firstOrNull { it.id == cardId } }
     if (cardId != null && existing == null) {
@@ -77,12 +72,7 @@ fun CardEditScreen(
 }
 
 @Composable
-private fun CardEditForm(
-    vm: CaregiverViewModel,
-    assets: AssetFiles,
-    existing: Card?,
-    onBack: () -> Unit,
-) {
+private fun CardEditForm(vm: CaregiverViewModel, assets: AssetFiles, existing: Card?, onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var label by remember { mutableStateOf(existing?.label ?: "") }
@@ -102,7 +92,13 @@ private fun CardEditForm(
         recording = false
         if (save) {
             val file = active.stop()
-            if (file != null) audioFile = file.name else error = "Gravação muito curta. Tente de novo."
+            if (file !=
+                null
+            ) {
+                audioFile = file.name
+            } else {
+                error = "Gravação muito curta. Tente de novo."
+            }
         } else {
             active.cancel()
         }
@@ -121,13 +117,14 @@ private fun CardEditForm(
         }
     }
 
-    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) {
-            startRecording()
-        } else {
-            error = "Sem permissão de microfone. O cartão continua usando a voz do aparelho."
+    val permissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                startRecording()
+            } else {
+                error = "Sem permissão de microfone. O cartão continua usando a voz do aparelho."
+            }
         }
-    }
 
     LaunchedEffect(recording) {
         if (recording) {
@@ -150,35 +147,40 @@ private fun CardEditForm(
             imageKind = ImageKind.PHOTO
             error = null
         },
-        onError = { error = it },
+        onError = { error = it }
     )
 
-    val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
-        val file = captureFile
-        captureFile = null
-        if (success && file != null && file.exists()) {
-            scope.launch {
-                val name = withContext(Dispatchers.IO) {
-                    runCatching { assets.savePhotoBytes(file.readBytes()) }.getOrNull()
+    val takePicture =
+        rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+            val file = captureFile
+            captureFile = null
+            if (success && file != null && file.exists()) {
+                scope.launch {
+                    val name = withContext(Dispatchers.IO) {
+                        runCatching { assets.savePhotoBytes(file.readBytes()) }.getOrNull()
+                    }
+                    file.delete()
+                    if (name != null) {
+                        photoFile = name
+                        imageKind = ImageKind.PHOTO
+                        error = null
+                    } else {
+                        error = "Não foi possível usar a foto."
+                    }
                 }
-                file.delete()
-                if (name != null) {
-                    photoFile = name
-                    imageKind = ImageKind.PHOTO
-                    error = null
-                } else {
-                    error = "Não foi possível usar a foto."
-                }
+            } else {
+                file?.delete()
             }
-        } else {
-            file?.delete()
         }
-    }
 
     fun launchCamera() {
         runCatching {
             val file = assets.newPhotoCaptureFile()
-            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+            val uri = FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                file
+            )
             captureFile = file
             takePicture.launch(uri)
         }.onFailure {
@@ -193,18 +195,27 @@ private fun CardEditForm(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        ScreenHeader(title = if (existing == null) "Novo cartão" else "Editar cartão", onBack = onBack)
+        ScreenHeader(
+            title = if (existing ==
+                null
+            ) {
+                "Novo cartão"
+            } else {
+                "Editar cartão"
+            },
+            onBack = onBack
+        )
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             SectionCard {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     AssetImage(
                         imageKind = imageKind,
@@ -212,7 +223,7 @@ private fun CardEditForm(
                         photoFile = photoFile,
                         assets = assets,
                         modifier = Modifier.size(76.dp),
-                        emojiSize = 48,
+                        emojiSize = 48
                     )
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
@@ -220,12 +231,18 @@ private fun CardEditForm(
                         Text(
                             text = label.ifBlank { "Palavra do cartão" },
                             style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = if (audioFile != null) "Com voz gravada" else "Voz do aparelho (TTS)",
+                            text = if (audioFile !=
+                                null
+                            ) {
+                                "Com voz gravada"
+                            } else {
+                                "Voz do aparelho (TTS)"
+                            },
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -239,7 +256,7 @@ private fun CardEditForm(
                 },
                 label = { Text("Palavra do cartão") },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth()
             )
             OutlinedTextField(
                 value = spokenText,
@@ -247,24 +264,31 @@ private fun CardEditForm(
                 label = { Text("Falar diferente? (opcional)") },
                 supportingText = { Text("Deixe vazio para falar a mesma palavra") },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth()
             )
 
             SectionCard {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Imagem", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Imagem",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         OutlinedButton(
                             onClick = { galleryPicker() },
                             modifier = Modifier.weight(1f),
-                            enabled = !recording,
+                            enabled = !recording
                         ) {
                             Text("Escolher foto")
                         }
                         OutlinedButton(
                             onClick = { launchCamera() },
                             modifier = Modifier.weight(1f),
-                            enabled = !recording,
+                            enabled = !recording
                         ) {
                             Text("Tirar foto")
                         }
@@ -278,34 +302,53 @@ private fun CardEditForm(
                         },
                         label = { Text("Ou use um emoji (ex.: 💧)") },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth()
                     )
                     Text(
-                        text = if (imageKind == ImageKind.PHOTO && photoFile != null) "Usando foto." else "Usando emoji.",
+                        text = if (imageKind == ImageKind.PHOTO &&
+                            photoFile != null
+                        ) {
+                            "Usando foto."
+                        } else {
+                            "Usando emoji."
+                        },
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
 
             SectionCard {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Voz", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text(
-                        text = if (audioFile == null) "Usando a voz do aparelho (TTS)." else "Voz gravada neste cartão (até ${MAX_RECORD_SECONDS}s).",
-                        style = MaterialTheme.typography.bodyMedium,
+                        "Voz",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = if (audioFile ==
+                            null
+                        ) {
+                            "Usando a voz do aparelho (TTS)."
+                        } else {
+                            "Voz gravada neste cartão (até ${MAX_RECORD_SECONDS}s)."
+                        },
+                        style = MaterialTheme.typography.bodyMedium
                     )
                     if (recording) {
                         Button(
                             onClick = { stopRecording(save = true) },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth()
                         ) {
                             Text("Parar gravação")
                         }
                     } else {
                         OutlinedButton(
                             onClick = {
-                                if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+                                if (ContextCompat.checkSelfPermission(
+                                        context,
+                                        Manifest.permission.RECORD_AUDIO
+                                    ) ==
                                     PackageManager.PERMISSION_GRANTED
                                 ) {
                                     startRecording()
@@ -313,23 +356,26 @@ private fun CardEditForm(
                                     permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                                 }
                             },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth()
                         ) {
                             Text("Gravar voz")
                         }
                     }
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         OutlinedButton(
                             onClick = { audioFile?.let(vm::previewAudio) },
                             enabled = audioFile != null && !recording,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f)
                         ) {
                             Text("Ouvir voz")
                         }
                         OutlinedButton(
                             onClick = { clearAudio() },
                             enabled = audioFile != null && !recording,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f)
                         ) {
                             Text("Apagar voz")
                         }
@@ -338,7 +384,11 @@ private fun CardEditForm(
             }
 
             error?.let { message ->
-                Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    message,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium
+                )
             }
 
             BigButton(
@@ -351,11 +401,11 @@ private fun CardEditForm(
                         imageKind = imageKind,
                         emoji = emoji,
                         photoFile = photoFile,
-                        audioFile = audioFile,
+                        audioFile = audioFile
                     ) { onBack() }
                 },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = !recording,
+                enabled = !recording
             )
             Spacer(Modifier.padding(bottom = 8.dp))
         }

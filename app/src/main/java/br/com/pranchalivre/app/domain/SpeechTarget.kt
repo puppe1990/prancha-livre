@@ -1,9 +1,6 @@
 package br.com.pranchalivre.app.domain
 
-data class SpeechTarget(
-    val text: String,
-    val audioFile: String?,
-)
+data class SpeechTarget(val text: String, val audioFile: String?)
 
 fun spokenTextFor(card: Card): String {
     val spoken = card.spokenText?.trim()
@@ -12,5 +9,5 @@ fun spokenTextFor(card: Card): String {
 
 fun speechTargetFor(card: Card): SpeechTarget = SpeechTarget(
     text = spokenTextFor(card),
-    audioFile = card.audioFile,
+    audioFile = card.audioFile
 )

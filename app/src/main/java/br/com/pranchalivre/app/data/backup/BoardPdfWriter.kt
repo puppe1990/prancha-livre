@@ -12,10 +12,7 @@ import br.com.pranchalivre.app.domain.ImageKind
 import java.io.OutputStream
 import kotlin.math.min
 
-class BoardPdfWriter(
-    private val repository: PranchaRepository,
-    private val assets: AssetFiles,
-) {
+class BoardPdfWriter(private val repository: PranchaRepository, private val assets: AssetFiles) {
     suspend fun writeTo(output: OutputStream) {
         val snapshot = repository.snapshot()
         val board = snapshot.boards.minByOrNull { it.position }
@@ -66,7 +63,12 @@ class BoardPdfWriter(
         paint.textSize = 9f
         paint.isFakeBoldText = false
         paint.textAlign = Paint.Align.RIGHT
-        canvas.drawText("Prancha Livre · página $pageNumber", PAGE_WIDTH - MARGIN, MARGIN + 16f, paint)
+        canvas.drawText(
+            "Prancha Livre · página $pageNumber",
+            PAGE_WIDTH - MARGIN,
+            MARGIN + 16f,
+            paint
+        )
 
         cards.forEachIndexed { index, card ->
             val row = index / COLUMNS
@@ -89,16 +91,19 @@ class BoardPdfWriter(
         val imageRect = RectF(left + 6f, imageTop, left + CELL_WIDTH - 6f, imageTop + imageHeight)
         var drewPhoto = false
         if (card.imageKind == ImageKind.PHOTO && card.photoFile != null) {
-            val bitmap = assets.imageFile(card.photoFile)?.let { BitmapFactory.decodeFile(it.absolutePath) }
+            val bitmap = assets.imageFile(card.photoFile)?.let {
+                BitmapFactory.decodeFile(it.absolutePath)
+            }
             if (bitmap != null) {
-                val scale = min(imageRect.width() / bitmap.width, imageRect.height() / bitmap.height)
+                val scale =
+                    min(imageRect.width() / bitmap.width, imageRect.height() / bitmap.height)
                 val drawWidth = bitmap.width * scale
                 val drawHeight = bitmap.height * scale
                 val dest = RectF(
                     imageRect.centerX() - drawWidth / 2f,
                     imageRect.centerY() - drawHeight / 2f,
                     imageRect.centerX() + drawWidth / 2f,
-                    imageRect.centerY() + drawHeight / 2f,
+                    imageRect.centerY() + drawHeight / 2f
                 )
                 paint.style = Paint.Style.FILL
                 canvas.drawBitmap(bitmap, null, dest, paint)

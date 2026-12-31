@@ -34,7 +34,9 @@ class RoutineScreenTest {
     fun advanceWalksThroughStepsUntilFimAndReset() {
         var resetCount = 0
         compose.setContent {
-            var state by remember { mutableStateOf(RoutineProgressState(stepIndex = 0, finished = false)) }
+            var state by remember {
+                mutableStateOf(RoutineProgressState(stepIndex = 0, finished = false))
+            }
             PranchaLivreTheme {
                 RoutineScreen(
                     steps = steps,
@@ -45,7 +47,7 @@ class RoutineScreenTest {
                     onReset = {
                         resetCount += 1
                         state = RoutineProgressState(stepIndex = 0, finished = false)
-                    },
+                    }
                 )
             }
         }
@@ -74,7 +76,7 @@ class RoutineScreenTest {
                     assets = assets,
                     onStepTap = { tapped += it.label },
                     onAdvance = {},
-                    onReset = {},
+                    onReset = {}
                 )
             }
         }

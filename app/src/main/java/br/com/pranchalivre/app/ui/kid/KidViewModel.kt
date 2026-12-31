@@ -12,6 +12,7 @@ import br.com.pranchalivre.app.domain.RoutineProgressState
 import br.com.pranchalivre.app.domain.RoutineStep
 import br.com.pranchalivre.app.domain.StoredRoutine
 import br.com.pranchalivre.app.speech.Speaker
+import java.time.LocalDate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -24,16 +25,19 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.time.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class KidViewModel(
     private val repository: PranchaRepository,
     private val speaker: Speaker,
     private val assets: AssetFiles,
-    private val settings: SettingsStore,
+    private val settings: SettingsStore
 ) : ViewModel() {
-    private val appSettings = settings.flow.stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
+    private val appSettings = settings.flow.stateIn(
+        viewModelScope,
+        SharingStarted.Eagerly,
+        AppSettings()
+    )
     private val today = MutableStateFlow(LocalDate.now().toEpochDay())
 
     val cards: StateFlow<List<Card>> = appSettings.flatMapLatest { current ->
@@ -46,13 +50,24 @@ class KidViewModel(
         if (routineId == null) flowOf(emptyList()) else repository.observeSteps(routineId)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    val routineState: StateFlow<RoutineProgressState> = combine(steps, appSettings, today) { stepList, current, epochDay ->
+    val routineState: StateFlow<RoutineProgressState> = combine(steps, appSettings, today) {
+            stepList,
+            current,
+            epochDay
+        ->
         RoutineProgress.normalize(
-            stored = StoredRoutine(stepIndex = current.routineStepIndex, epochDay = current.routineEpochDay),
+            stored = StoredRoutine(
+                stepIndex = current.routineStepIndex,
+                epochDay = current.routineEpochDay
+            ),
             today = epochDay,
-            stepCount = stepList.size,
+            stepCount = stepList.size
         )
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, RoutineProgressState(stepIndex = 0, finished = false))
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.Eagerly,
+        RoutineProgressState(stepIndex = 0, finished = false)
+    )
 
     val voiceState = speaker.state
     val speakingCardId = speaker.speakingCardId
@@ -81,7 +96,7 @@ class KidViewModel(
                 val state = RoutineProgress.normalize(
                     stored = StoredRoutine(current.routineStepIndex, current.routineEpochDay),
                     today = today.value,
-                    stepCount = steps.value.size,
+                    stepCount = steps.value.size
                 )
                 val next = RoutineProgress.advance(state, steps.value.size)
                 settings.setRoutineProgress(next.stepIndex, today.value)

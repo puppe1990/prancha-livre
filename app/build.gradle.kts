@@ -4,6 +4,14 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.ktlint)
+}
+
+ktlint {
+    android.set(true)
+    filter {
+        exclude { element -> element.file.path.contains("/build/") }
+    }
 }
 
 android {

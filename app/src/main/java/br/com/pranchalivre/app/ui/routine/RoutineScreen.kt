@@ -44,7 +44,7 @@ fun RoutineScreen(
     assets: AssetFiles,
     onStepTap: (RoutineStep) -> Unit,
     onAdvance: () -> Unit,
-    onReset: () -> Unit,
+    onReset: () -> Unit
 ) {
     if (steps.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
@@ -52,7 +52,7 @@ fun RoutineScreen(
                 text = "Sem rotina ainda.\nPeça a um adulto para montar a rotina no cadeado.",
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center,
-                color = PranchaColors.Cream.copy(alpha = 0.72f),
+                color = PranchaColors.Cream.copy(alpha = 0.72f)
             )
         }
         return
@@ -66,24 +66,24 @@ fun RoutineScreen(
         LazyColumn(
             modifier = Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             itemsIndexed(steps, key = { _, step -> step.id }) { index, step ->
                 when {
                     index < state.stepIndex -> DoneRow(
                         step = step,
                         assets = assets,
-                        onClick = { onStepTap(step) },
+                        onClick = { onStepTap(step) }
                     )
                     index == state.stepIndex -> CurrentStepCard(
                         step = step,
                         assets = assets,
-                        onClick = { onStepTap(step) },
+                        onClick = { onStepTap(step) }
                     )
                     else -> FutureRow(
                         step = step,
                         assets = assets,
-                        onClick = { onStepTap(step) },
+                        onClick = { onStepTap(step) }
                     )
                 }
             }
@@ -94,13 +94,13 @@ fun RoutineScreen(
             shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = PranchaColors.Marigold,
-                contentColor = PranchaColors.Ink,
-            ),
+                contentColor = PranchaColors.Ink
+            )
         ) {
             Text(
                 text = "Feito ✓",
                 style = MaterialTheme.typography.labelLarge.copy(fontSize = 20.sp),
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.Bold
             )
         }
         Spacer(Modifier.height(12.dp))
@@ -108,23 +108,19 @@ fun RoutineScreen(
 }
 
 @Composable
-private fun DoneRow(
-    step: RoutineStep,
-    assets: AssetFiles,
-    onClick: () -> Unit,
-) {
+private fun DoneRow(step: RoutineStep, assets: AssetFiles, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(48.dp)
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = "✓",
             color = PranchaColors.Marigold,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleMedium
         )
         Spacer(Modifier.width(10.dp))
         AssetImage(
@@ -133,7 +129,7 @@ private fun DoneRow(
             photoFile = step.photoFile,
             assets = assets,
             modifier = Modifier.size(28.dp),
-            emojiSize = 20,
+            emojiSize = 20
         )
         Spacer(Modifier.width(10.dp))
         Text(
@@ -142,26 +138,22 @@ private fun DoneRow(
             style = MaterialTheme.typography.titleMedium,
             textDecoration = TextDecoration.LineThrough,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
 
 @Composable
-private fun CurrentStepCard(
-    step: RoutineStep,
-    assets: AssetFiles,
-    onClick: () -> Unit,
-) {
+private fun CurrentStepCard(step: RoutineStep, assets: AssetFiles, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().height(144.dp),
         shape = RoundedCornerShape(24.dp),
-        color = PranchaColors.Cream,
+        color = PranchaColors.Cream
     ) {
         Row(
             modifier = Modifier.fillMaxSize().padding(20.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             AssetImage(
                 imageKind = step.imageKind,
@@ -169,20 +161,20 @@ private fun CurrentStepCard(
                 photoFile = step.photoFile,
                 assets = assets,
                 modifier = Modifier.size(84.dp),
-                emojiSize = 60,
+                emojiSize = 60
             )
             Spacer(Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Surface(
                         shape = RoundedCornerShape(6.dp),
-                        color = PranchaColors.Marigold,
+                        color = PranchaColors.Marigold
                     ) {
                         Text(
                             text = "Agora",
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             style = MaterialTheme.typography.labelMedium,
-                            color = PranchaColors.Ink,
+                            color = PranchaColors.Ink
                         )
                     }
                     Spacer(Modifier.width(8.dp))
@@ -194,7 +186,7 @@ private fun CurrentStepCard(
                     style = MaterialTheme.typography.headlineMedium,
                     color = PranchaColors.Ink,
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -202,25 +194,21 @@ private fun CurrentStepCard(
 }
 
 @Composable
-private fun FutureRow(
-    step: RoutineStep,
-    assets: AssetFiles,
-    onClick: () -> Unit,
-) {
+private fun FutureRow(step: RoutineStep, assets: AssetFiles, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().height(64.dp),
         shape = RoundedCornerShape(16.dp),
-        color = PranchaColors.InkRaised,
+        color = PranchaColors.InkRaised
     ) {
         Row(
             modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
                 shape = RoundedCornerShape(50),
                 color = PranchaColors.Cream,
-                modifier = Modifier.size(40.dp),
+                modifier = Modifier.size(40.dp)
             ) {
                 AssetImage(
                     imageKind = step.imageKind,
@@ -228,7 +216,7 @@ private fun FutureRow(
                     photoFile = step.photoFile,
                     assets = assets,
                     modifier = Modifier.padding(6.dp),
-                    emojiSize = 22,
+                    emojiSize = 22
                 )
             }
             Spacer(Modifier.width(12.dp))
@@ -237,7 +225,7 @@ private fun FutureRow(
                 style = MaterialTheme.typography.titleMedium,
                 color = PranchaColors.Cream.copy(alpha = 0.92f),
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -248,26 +236,26 @@ private fun FinishedRoutine(onReset: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.Center
     ) {
         Text(
             text = "✓",
             fontSize = 72.sp,
             color = PranchaColors.Marigold,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.Bold
         )
         Spacer(Modifier.height(8.dp))
         Text(
             text = "Fim",
             style = MaterialTheme.typography.displaySmall,
-            color = PranchaColors.Cream,
+            color = PranchaColors.Cream
         )
         Spacer(Modifier.height(8.dp))
         Text(
             text = "Tudo certo por hoje.",
             style = MaterialTheme.typography.bodyLarge,
             color = PranchaColors.Cream.copy(alpha = 0.7f),
-            textAlign = TextAlign.Center,
+            textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(24.dp))
         Button(
@@ -275,13 +263,13 @@ private fun FinishedRoutine(onReset: () -> Unit) {
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = PranchaColors.Marigold,
-                contentColor = PranchaColors.Ink,
-            ),
+                contentColor = PranchaColors.Ink
+            )
         ) {
             Text(
                 text = "Voltar ao começo",
                 style = MaterialTheme.typography.labelLarge.copy(fontSize = 17.sp),
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.Bold
             )
         }
     }

@@ -21,11 +21,11 @@ class PranchaArchiveCodecTest {
                 emoji = "💧",
                 photoFile = null,
                 audioFile = null,
-                position = 0,
-            ),
+                position = 0
+            )
         ),
         routines = listOf(RoutineDto("r1", "Rotina do dia")),
-        routineSteps = listOf(RoutineStepDto("s1", "r1", "Comer", "EMOJI", "🍽️", null, 0)),
+        routineSteps = listOf(RoutineStepDto("s1", "r1", "Comer", "EMOJI", "🍽️", null, 0))
     )
 
     @Test
@@ -74,7 +74,9 @@ class PranchaArchiveCodecTest {
 
     @Test
     fun `rejeita passo de rotina com rotina inexistente`() {
-        val bad = manifest.copy(routineSteps = listOf(manifest.routineSteps.first().copy(routineId = "r-x")))
+        val bad = manifest.copy(
+            routineSteps = listOf(manifest.routineSteps.first().copy(routineId = "r-x"))
+        )
 
         assertThrows(ArchiveValidationException::class.java) { PranchaArchiveCodec.validate(bad) }
     }
@@ -89,7 +91,9 @@ class PranchaArchiveCodecTest {
     @Test
     fun `rejeita cartao de foto sem arquivo`() {
         val bad = manifest.copy(
-            cards = listOf(manifest.cards.first().copy(imageKind = "PHOTO", emoji = null, photoFile = null)),
+            cards = listOf(
+                manifest.cards.first().copy(imageKind = "PHOTO", emoji = null, photoFile = null)
+            )
         )
 
         assertThrows(ArchiveValidationException::class.java) { PranchaArchiveCodec.validate(bad) }
@@ -97,7 +101,9 @@ class PranchaArchiveCodecTest {
 
     @Test
     fun `rejeita audio fora da pasta audio`() {
-        val bad = manifest.copy(cards = listOf(manifest.cards.first().copy(audioFile = "../audio/x.m4a")))
+        val bad = manifest.copy(
+            cards = listOf(manifest.cards.first().copy(audioFile = "../audio/x.m4a"))
+        )
 
         assertThrows(ArchiveValidationException::class.java) { PranchaArchiveCodec.validate(bad) }
     }
@@ -117,9 +123,9 @@ class PranchaArchiveCodecTest {
                     imageKind = "PHOTO",
                     emoji = null,
                     photoFile = "images/foto-1.webp",
-                    audioFile = "audio/voz-1.m4a",
-                ),
-            ),
+                    audioFile = "audio/voz-1.m4a"
+                )
+            )
         )
         PranchaArchiveCodec.validate(withAssets)
 

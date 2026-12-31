@@ -11,7 +11,7 @@ class RoutineProgressTest {
         val state = RoutineProgress.normalize(
             stored = StoredRoutine(stepIndex = 0, epochDay = 10),
             today = 10,
-            stepCount = 2,
+            stepCount = 2
         )
         assertEquals(0, state.stepIndex)
         assertFalse(state.finished)
@@ -34,7 +34,7 @@ class RoutineProgressTest {
         val state = RoutineProgress.normalize(
             stored = StoredRoutine(stepIndex = 2, epochDay = 10),
             today = 11,
-            stepCount = 2,
+            stepCount = 2
         )
         assertEquals(RoutineProgressState(0, false), state)
     }

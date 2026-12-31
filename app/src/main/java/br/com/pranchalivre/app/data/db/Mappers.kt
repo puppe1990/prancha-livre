@@ -19,7 +19,7 @@ fun CardEntity.toDomain(): Card = Card(
     emoji = emoji,
     photoFile = photoFile,
     audioFile = audioFile,
-    position = position,
+    position = position
 )
 
 fun Card.toEntity(): CardEntity = CardEntity(
@@ -31,7 +31,7 @@ fun Card.toEntity(): CardEntity = CardEntity(
     emoji = emoji,
     photoFile = photoFile,
     audioFile = audioFile,
-    position = position,
+    position = position
 )
 
 fun RoutineEntity.toDomain(): Routine = Routine(id = id, name = name)
@@ -45,7 +45,7 @@ fun RoutineStepEntity.toDomain(): RoutineStep = RoutineStep(
     imageKind = imageKindFromStored(imageKind),
     emoji = emoji,
     photoFile = photoFile,
-    position = position,
+    position = position
 )
 
 fun RoutineStep.toEntity(): RoutineStepEntity = RoutineStepEntity(
@@ -55,7 +55,7 @@ fun RoutineStep.toEntity(): RoutineStepEntity = RoutineStepEntity(
     imageKind = imageKind.name,
     emoji = emoji,
     photoFile = photoFile,
-    position = position,
+    position = position
 )
 
 private fun imageKindFromStored(value: String): ImageKind =

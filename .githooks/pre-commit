@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+
+if [ -z "${JAVA_HOME:-}" ] && [ -d "/opt/homebrew/opt/openjdk@17" ]; then
+    export JAVA_HOME="/opt/homebrew/opt/openjdk@17"
+fi
+
+./gradlew ktlintCheck lintDebug testDebugUnitTest --console=plain

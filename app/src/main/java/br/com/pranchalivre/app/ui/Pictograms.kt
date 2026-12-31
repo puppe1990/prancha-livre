@@ -39,7 +39,7 @@ private val pictogramByEmoji: Map<String, Int> = mapOf(
     "🪥" to R.drawable.om_1faa5,
     "🤗" to R.drawable.om_1f917,
     "🏠" to R.drawable.om_1f3e0,
-    "🚪" to R.drawable.om_1f6aa,
+    "🚪" to R.drawable.om_1f6aa
 )
 
 fun pictogramForEmoji(emoji: String?): Int? {

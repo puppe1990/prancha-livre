@@ -14,6 +14,7 @@ import br.com.pranchalivre.app.domain.PinLock
 import br.com.pranchalivre.app.domain.RoutineStep
 import br.com.pranchalivre.app.speech.TestResult
 import br.com.pranchalivre.app.speech.VoiceState
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,7 +26,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CaregiverViewModel(private val container: AppContainer) : ViewModel() {
@@ -107,7 +107,7 @@ class CaregiverViewModel(private val container: AppContainer) : ViewModel() {
             emoji = null,
             photoFile = null,
             audioFile = fileName,
-            position = 0,
+            position = 0
         )
         speaker.speak(preview, assets.audioFile(fileName))
     }
@@ -127,7 +127,8 @@ class CaregiverViewModel(private val container: AppContainer) : ViewModel() {
             _testing.value = true
             _testResults.value = null
             try {
-                _testResults.value = speaker.testAll(list) { card -> card.audioFile?.let { assets.audioFile(it) } }
+                _testResults.value =
+                    speaker.testAll(list) { card -> card.audioFile?.let { assets.audioFile(it) } }
             } finally {
                 _testing.value = false
             }
@@ -146,19 +147,34 @@ class CaregiverViewModel(private val container: AppContainer) : ViewModel() {
         emoji: String?,
         photoFile: String?,
         audioFile: String?,
-        onSaved: () -> Unit,
+        onSaved: () -> Unit
     ) {
         viewModelScope.launch {
             try {
                 val cleanLabel = label.trim()
                 require(cleanLabel.isNotEmpty()) { "Digite a palavra do cartão." }
-                val cleanEmoji = if (imageKind == ImageKind.EMOJI) emoji?.trim()?.takeIf { it.isNotEmpty() } else null
+                val cleanEmoji = if (imageKind ==
+                    ImageKind.EMOJI
+                ) {
+                    emoji?.trim()?.takeIf { it.isNotEmpty() }
+                } else {
+                    null
+                }
                 val cleanPhoto = if (imageKind == ImageKind.PHOTO) photoFile else null
-                require(imageKind != ImageKind.EMOJI || cleanEmoji != null) { "Escolha um emoji ou uma foto." }
+                require(imageKind != ImageKind.EMOJI || cleanEmoji != null) {
+                    "Escolha um emoji ou uma foto."
+                }
                 require(imageKind != ImageKind.PHOTO || cleanPhoto != null) { "Escolha uma foto." }
                 val cleanSpoken = spokenText?.trim()?.takeIf { it.isNotEmpty() }
                 if (existing == null) {
-                    repository.addCard(cleanLabel, cleanSpoken, imageKind, cleanEmoji, cleanPhoto, audioFile)
+                    repository.addCard(
+                        cleanLabel,
+                        cleanSpoken,
+                        imageKind,
+                        cleanEmoji,
+                        cleanPhoto,
+                        audioFile
+                    )
                 } else {
                     repository.upsertCard(
                         existing.copy(
@@ -167,8 +183,8 @@ class CaregiverViewModel(private val container: AppContainer) : ViewModel() {
                             imageKind = imageKind,
                             emoji = cleanEmoji,
                             photoFile = cleanPhoto,
-                            audioFile = audioFile,
-                        ),
+                            audioFile = audioFile
+                        )
                     )
                 }
                 onSaved()
@@ -202,15 +218,23 @@ class CaregiverViewModel(private val container: AppContainer) : ViewModel() {
         imageKind: ImageKind,
         emoji: String?,
         photoFile: String?,
-        onSaved: () -> Unit,
+        onSaved: () -> Unit
     ) {
         viewModelScope.launch {
             try {
                 val cleanLabel = label.trim()
                 require(cleanLabel.isNotEmpty()) { "Digite o nome do passo." }
-                val cleanEmoji = if (imageKind == ImageKind.EMOJI) emoji?.trim()?.takeIf { it.isNotEmpty() } else null
+                val cleanEmoji = if (imageKind ==
+                    ImageKind.EMOJI
+                ) {
+                    emoji?.trim()?.takeIf { it.isNotEmpty() }
+                } else {
+                    null
+                }
                 val cleanPhoto = if (imageKind == ImageKind.PHOTO) photoFile else null
-                require(imageKind != ImageKind.EMOJI || cleanEmoji != null) { "Escolha um emoji ou uma foto." }
+                require(imageKind != ImageKind.EMOJI || cleanEmoji != null) {
+                    "Escolha um emoji ou uma foto."
+                }
                 require(imageKind != ImageKind.PHOTO || cleanPhoto != null) { "Escolha uma foto." }
                 if (existing == null) {
                     repository.addStep(cleanLabel, imageKind, cleanEmoji, cleanPhoto)
@@ -220,8 +244,8 @@ class CaregiverViewModel(private val container: AppContainer) : ViewModel() {
                             label = cleanLabel,
                             imageKind = imageKind,
                             emoji = cleanEmoji,
-                            photoFile = cleanPhoto,
-                        ),
+                            photoFile = cleanPhoto
+                        )
                     )
                 }
                 onSaved()
@@ -303,13 +327,15 @@ class CaregiverViewModel(private val container: AppContainer) : ViewModel() {
             val result = runCatching {
                 withContext(Dispatchers.IO) {
                     val output = resolver.openOutputStream(uri)
-                        ?: throw IllegalStateException("Não foi possível abrir o arquivo de destino")
+                        ?: throw IllegalStateException(
+                            "Não foi possível abrir o arquivo de destino"
+                        )
                     output.use { archive.exportTo(it) }
                 }
             }
             _message.value = result.fold(
                 { "Backup exportado" },
-                { "Falha ao exportar: ${it.message}" },
+                { "Falha ao exportar: ${it.message}" }
             )
         }
     }
@@ -338,13 +364,15 @@ class CaregiverViewModel(private val container: AppContainer) : ViewModel() {
             val result = runCatching {
                 withContext(Dispatchers.IO) {
                     val output = resolver.openOutputStream(uri)
-                        ?: throw IllegalStateException("Não foi possível abrir o arquivo de destino")
+                        ?: throw IllegalStateException(
+                            "Não foi possível abrir o arquivo de destino"
+                        )
                     output.use { BoardPdfWriter(repository, assets).writeTo(it) }
                 }
             }
             _message.value = result.fold(
                 { "PDF salvo" },
-                { "Falha ao salvar PDF: ${it.message}" },
+                { "Falha ao salvar PDF: ${it.message}" }
             )
         }
     }
