@@ -4,17 +4,35 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- quatro cartões: a prancha que fala -->
+    <!-- leque de cartões creme atrás do cartão ativo -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="-15">
+        <path
+            android:fillColor="#FFFBF2"
+            android:pathData="M36,28 h14 a8,8 0 0 1 8,8 v36 a8,8 0 0 1 -8,8 h-14 a8,8 0 0 1 -8,-8 v-36 a8,8 0 0 1 8,-8 z" />
+    </group>
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="15">
+        <path
+            android:fillColor="#FFFBF2"
+            android:pathData="M58,28 h14 a8,8 0 0 1 8,8 v36 a8,8 0 0 1 -8,8 h-14 a8,8 0 0 1 -8,-8 v-36 a8,8 0 0 1 8,-8 z" />
+    </group>
+    <!-- cartão ativo marigold -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M32,32 h14 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-14 a4,4 0 0 1 -4,-4 v-14 a4,4 0 0 1 4,-4 z" />
+        android:fillColor="#F2B33D"
+        android:pathData="M45,24 h18 a10,10 0 0 1 10,10 v40 a10,10 0 0 1 -10,10 h-18 a10,10 0 0 1 -10,-10 v-40 a10,10 0 0 1 10,-10 z" />
+    <!-- três barras de som -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M62,32 h14 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-14 a4,4 0 0 1 -4,-4 v-14 a4,4 0 0 1 4,-4 z" />
+        android:fillColor="#0E2A28"
+        android:pathData="M46,49 a2,2 0 0 1 2,2 v6 a2,2 0 0 1 -2,2 a2,2 0 0 1 -2,-2 v-6 a2,2 0 0 1 2,-2 z" />
     <path
-        android:fillColor="#F2B134"
-        android:pathData="M32,62 h14 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-14 a4,4 0 0 1 -4,-4 v-14 a4,4 0 0 1 4,-4 z" />
+        android:fillColor="#0E2A28"
+        android:pathData="M54,42 a2,2 0 0 1 2,2 v20 a2,2 0 0 1 -2,2 a2,2 0 0 1 -2,-2 v-20 a2,2 0 0 1 2,-2 z" />
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M62,62 h14 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-14 a4,4 0 0 1 -4,-4 v-14 a4,4 0 0 1 4,-4 z" />
+        android:fillColor="#0E2A28"
+        android:pathData="M62,46 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2 z" />
 </vector>

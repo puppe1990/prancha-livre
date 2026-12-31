@@ -1,5 +1,7 @@
 # Prancha Livre
 
+<img src="docs/screenshots/icon.png" width="112" alt="Ícone do Prancha Livre: cartão marigold com barras de som sobre cartões creme">
+
 App Android nativo de **comunicação alternativa (CAA) offline** para crianças autistas e não verbais: **prancha que fala + rotina visual**.
 
 - **Offline de verdade:** o app não declara a permissão `INTERNET`.
