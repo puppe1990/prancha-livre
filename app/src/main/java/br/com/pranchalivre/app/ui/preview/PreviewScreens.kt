@@ -17,6 +17,7 @@ import br.com.pranchalivre.app.data.assets.AssetFiles
 import br.com.pranchalivre.app.domain.RoutineProgressState
 import br.com.pranchalivre.app.domain.SeedContent
 import br.com.pranchalivre.app.ui.caregiver.CaregiverHomeScreen
+import br.com.pranchalivre.app.ui.kid.DexKidLayout
 import br.com.pranchalivre.app.ui.kid.KidBoard
 import br.com.pranchalivre.app.ui.kid.KidTab
 import br.com.pranchalivre.app.ui.kid.KidTopBar
@@ -71,6 +72,30 @@ fun CuidadorPreview() {
             onBackToKid = {},
             handleBack = false,
         )
+    }
+}
+
+@Preview(name = "05-dex", group = "readme", widthDp = 1280, heightDp = 720, showBackground = true)
+@Composable
+fun DexPreview() {
+    PranchaLivreTheme(darkTheme = false) {
+        Surface(modifier = Modifier.fillMaxSize(), color = PranchaColors.Ink) {
+            DexKidLayout(
+                cards = SeedContent.cards,
+                speakingCardId = "seed-02",
+                columnsOverride = 0,
+                assets = AssetFiles(LocalContext.current),
+                lastSpoken = "água",
+                showSoundWarning = false,
+                steps = SeedContent.routineSteps,
+                routineState = RoutineProgressState(stepIndex = 2, finished = false),
+                onCardTap = {},
+                onStepTap = {},
+                onAdvance = {},
+                onReset = {},
+                onHoldLock = {},
+            )
+        }
     }
 }
 

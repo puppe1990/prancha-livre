@@ -13,7 +13,8 @@ App Android nativo de **comunicação alternativa (CAA) offline** para crianças
 
 - **Falar:** grade responsiva de cartões com pictograma (OpenMoji nos 29 cartões seed) ou foto própria; toque fala o cartão e interrompe o anterior; funciona em tela dividida.
 - **Rotina:** passos do dia com "Agora" em destaque, botão "Feito ✓", tela "Fim" e reset automático em dia novo.
-- **Modo cuidador (PIN):** CRUD de cartões (foto da câmera/galeria, emoji, voz gravada até 5 s), edição da rotina (inclusive "puxar cartão"), teste de voz, "falar todas as figuras", volume, colunas, trava de tela, troca de PIN.
+- **Tela cheia / DeX:** em telas largas (DeX, tablet deitado ou monitor), vira duas colunas — grade **Falar** à esquerda e painel **Rotina** sempre visível à direita; em janela estreita volta às abas do celular.
+- **Modo cuidador (PIN):** CRUD de cartões (foto da câmera/galeria, pictograma ou emoji, voz gravada até 5 s), edição da rotina (inclusive "puxar cartão"), teste de voz, "falar todas as figuras", volume, colunas, trava de tela, troca de PIN.
 - **Backup:** exportar/importar `.prancha.zip` (manifest versionado + imagens + áudios; import com prévia e backup automático do estado atual) e salvar PDF da prancha em A4.
 - **Privacidade:** dados e arquivos ficam em armazenamento privado do app; sem backup automático na nuvem; a única permissão é `RECORD_AUDIO`, pedida só ao gravar voz.
 
@@ -26,6 +27,12 @@ Fora do v1: treino PECS gamificado, conta/sync/QR, timer visual por passo, relat
 | <img src="docs/screenshots/falar.png" width="230" alt="Tela Falar: grade de cartões com destaque em água"> | <img src="docs/screenshots/rotina.png" width="230" alt="Tela Rotina: Chegar e Comer feitos, Folhas em destaque"> | <img src="docs/screenshots/modo-cuidador.png" width="230" alt="Modo cuidador"> | <img src="docs/screenshots/onboarding-voz.png" width="230" alt="Onboarding: teste de voz"> |
 
 Prints gerados dos próprios componentes Compose com `android preview render` (sem mockup). Direção visual: papel quente, tinta profunda e um cartão marigold que "fala" — pictogramas OpenMoji, Atkinson Hyperlegible na interface e Fraunces nos títulos.
+
+### Modo DeX / tela cheia
+
+<img src="docs/screenshots/dex.png" width="860" alt="Modo DeX em tela cheia: grade Falar à esquerda e painel Rotina à direita">
+
+Com `largura ≥ 720 dp` em paisagem, o app troca as abas por duas colunas: a grade **Falar** (5 a 7 colunas, cartões maiores) fica à esquerda e a **Rotina** inteira fica sempre visível à direita, com passo atual, próximos e `Feito ✓`. No DeX em janela estreita, vale o layout de celular. O modo cuidador (760 dp) e o onboarding (560 dp) ficam em coluna centralizada.
 
 ## Como usar
 

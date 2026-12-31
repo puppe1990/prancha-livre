@@ -8,6 +8,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -98,66 +99,88 @@ fun KidShell(
         }
     }
 
+    val voiceBroken = voiceState == VoiceState.LANGUAGE_MISSING ||
+        voiceState == VoiceState.ENGINE_MISSING ||
+        voiceState == VoiceState.ERROR
+    val showSoundWarning = volumeMuted || voiceBroken
+
     Surface(modifier = Modifier.fillMaxSize(), color = PranchaColors.Ink) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .safeDrawingPadding()
-                .padding(horizontal = 12.dp),
-        ) {
-            KidTopBar(
-                tab = tab,
-                onSelect = { tab = it },
-                onHoldLock = { showPin = true },
-            )
-
-            val voiceBroken = voiceState == VoiceState.LANGUAGE_MISSING ||
-                voiceState == VoiceState.ENGINE_MISSING ||
-                voiceState == VoiceState.ERROR
-            if (volumeMuted || voiceBroken) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    color = PranchaColors.InkRaised,
-                ) {
-                    Text(
-                        text = "Peça ajuda a um adulto: som desligado",
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = PranchaColors.Marigold,
-                    )
-                }
-            }
-
-            if (lastSpoken.isNotBlank()) {
-                Text(
-                    text = lastSpoken,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = PranchaColors.Cream.copy(alpha = 0.55f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.End,
+        BoxWithConstraints(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+            val expanded = maxWidth >= 720.dp && maxWidth > maxHeight
+            if (expanded) {
+                DexKidLayout(
+                    cards = cards,
+                    speakingCardId = speakingCardId,
+                    columnsOverride = settings.gridColumns,
+                    assets = container.assets,
+                    lastSpoken = lastSpoken,
+                    showSoundWarning = showSoundWarning,
+                    steps = steps,
+                    routineState = routineState,
+                    onCardTap = vm::speak,
+                    onStepTap = vm::speakStep,
+                    onAdvance = vm::advanceRoutine,
+                    onReset = vm::resetRoutine,
+                    onHoldLock = { showPin = true },
                 )
-            }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 12.dp),
+                ) {
+                    KidTopBar(
+                        tab = tab,
+                        onSelect = { tab = it },
+                        onHoldLock = { showPin = true },
+                    )
 
-            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                when (tab) {
-                    KidTab.FALAR -> KidBoard(
-                        cards = cards,
-                        speakingCardId = speakingCardId,
-                        columnsOverride = settings.gridColumns,
-                        assets = container.assets,
-                        onTap = vm::speak,
-                    )
-                    KidTab.ROTINA -> RoutineScreen(
-                        steps = steps,
-                        state = routineState,
-                        assets = container.assets,
-                        onStepTap = vm::speakStep,
-                        onAdvance = vm::advanceRoutine,
-                        onReset = vm::resetRoutine,
-                    )
+                    if (showSoundWarning) {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            color = PranchaColors.InkRaised,
+                        ) {
+                            Text(
+                                text = "Peça ajuda a um adulto: som desligado",
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = PranchaColors.Marigold,
+                            )
+                        }
+                    }
+
+                    if (lastSpoken.isNotBlank()) {
+                        Text(
+                            text = lastSpoken,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = PranchaColors.Cream.copy(alpha = 0.55f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.End,
+                        )
+                    }
+
+                    Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                        when (tab) {
+                            KidTab.FALAR -> KidBoard(
+                                cards = cards,
+                                speakingCardId = speakingCardId,
+                                columnsOverride = settings.gridColumns,
+                                assets = container.assets,
+                                onTap = vm::speak,
+                            )
+                            KidTab.ROTINA -> RoutineScreen(
+                                steps = steps,
+                                state = routineState,
+                                assets = container.assets,
+                                onStepTap = vm::speakStep,
+                                onAdvance = vm::advanceRoutine,
+                                onReset = vm::resetRoutine,
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -198,28 +221,36 @@ internal fun KidTopBar(
             modifier = Modifier.weight(1f),
             onClick = { onSelect(KidTab.ROTINA) },
         )
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .pointerInput(Unit) {
-                    awaitEachGesture {
-                        awaitFirstDown(requireUnconsumed = false)
-                        var liftedEarly = false
-                        val finished = withTimeoutOrNull(HOLD_TO_UNLOCK_MS) {
-                            liftedEarly = waitForUpOrCancellation() != null
-                        }
-                        if (finished == null && !liftedEarly) onHoldLock()
+        HoldLockTarget(onHoldLock = onHoldLock)
+    }
+}
+
+@Composable
+internal fun HoldLockTarget(
+    onHoldLock: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .size(48.dp)
+            .pointerInput(Unit) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    var liftedEarly = false
+                    val finished = withTimeoutOrNull(HOLD_TO_UNLOCK_MS) {
+                        liftedEarly = waitForUpOrCancellation() != null
                     }
-                },
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.Default.Lock,
-                contentDescription = "Abrir modo cuidador",
-                tint = PranchaColors.Cream.copy(alpha = 0.34f),
-                modifier = Modifier.size(18.dp),
-            )
-        }
+                    if (finished == null && !liftedEarly) onHoldLock()
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Default.Lock,
+            contentDescription = "Abrir modo cuidador",
+            tint = PranchaColors.Cream.copy(alpha = 0.34f),
+            modifier = Modifier.size(18.dp),
+        )
     }
 }
 

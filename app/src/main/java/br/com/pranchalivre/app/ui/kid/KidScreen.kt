@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.com.pranchalivre.app.data.assets.AssetFiles
@@ -47,6 +48,9 @@ fun KidBoard(
     columnsOverride: Int,
     assets: AssetFiles,
     onTap: (Card) -> Unit,
+    cardHeight: Dp = 112.dp,
+    imageHeight: Dp = 48.dp,
+    labelSize: Int = 19,
 ) {
     if (cards.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
@@ -67,7 +71,9 @@ fun KidBoard(
                 maxWidth < 340.dp -> 2
                 maxWidth < 600.dp -> 3
                 maxWidth < 840.dp -> 4
-                else -> 5
+                maxWidth < 1100.dp -> 5
+                maxWidth < 1400.dp -> 6
+                else -> 7
             }
         }
         LazyVerticalGrid(
@@ -83,6 +89,9 @@ fun KidBoard(
                     active = speakingCardId == card.id,
                     assets = assets,
                     onClick = { onTap(card) },
+                    cardHeight = cardHeight,
+                    imageHeight = imageHeight,
+                    labelSize = labelSize,
                 )
             }
         }
@@ -95,6 +104,9 @@ private fun CardTile(
     active: Boolean,
     assets: AssetFiles,
     onClick: () -> Unit,
+    cardHeight: Dp,
+    imageHeight: Dp,
+    labelSize: Int,
 ) {
     var flash by remember(card.id) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -118,7 +130,7 @@ private fun CardTile(
         },
         modifier = Modifier
             .fillMaxWidth()
-            .height(112.dp)
+            .height(cardHeight)
             .testTag("card-${card.id}"),
         shape = RoundedCornerShape(20.dp),
         color = if (highlighted) PranchaColors.Marigold else PranchaColors.Cream,
@@ -134,19 +146,19 @@ private fun CardTile(
                     emoji = card.emoji,
                     photoFile = card.photoFile,
                     assets = assets,
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
-                    emojiSize = 36,
+                    modifier = Modifier.fillMaxWidth().height(imageHeight),
+                    emojiSize = labelSize + 17,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = card.label,
                     color = PranchaColors.Ink,
-                    fontSize = 19.sp,
+                    fontSize = labelSize.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center,
-                    lineHeight = 21.sp,
+                    lineHeight = (labelSize + 2).sp,
                 )
             }
             if (highlighted) {

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -78,45 +79,48 @@ fun OnboardingScreen(container: AppContainer) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshVoice() }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .safeDrawingPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 20.dp),
-        ) {
-            Text(
-                text = "Passo ${step + 1} de 4",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
-            )
-            Spacer(Modifier.height(12.dp))
-            when (step) {
-                0 -> WelcomeStep(onNext = vm::next)
-                1 -> VoiceStep(
-                    voiceState = voiceState,
-                    tested = tested,
-                    volumeMuted = volumeMuted,
-                    onTest = vm::testVoice,
-                    onContinue = vm::next,
-                    onBack = vm::back,
-                    onRetry = vm::refreshVoice,
-                    onOpenTtsSettings = { openTtsSettings(context) },
-                    onOpenSoundSettings = { openSoundSettings(context) },
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 560.dp)
+                    .fillMaxSize()
+                    .safeDrawingPadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp, vertical = 20.dp),
+            ) {
+                Text(
+                    text = "Passo ${step + 1} de 4",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
                 )
-                2 -> ContentStep(
-                    selectedSeed = selectedSeed,
-                    selectedRoutine = selectedRoutine,
-                    onSeed = vm::setSeed,
-                    onRoutine = vm::setRoutine,
-                    onBack = vm::back,
-                    onContinue = vm::next,
-                )
-                else -> PinStep(
-                    finishing = finishing,
-                    onBack = vm::back,
-                    onFinish = { pin, onError -> vm.finish(pin, onError) },
-                )
+                Spacer(Modifier.height(12.dp))
+                when (step) {
+                    0 -> WelcomeStep(onNext = vm::next)
+                    1 -> VoiceStep(
+                        voiceState = voiceState,
+                        tested = tested,
+                        volumeMuted = volumeMuted,
+                        onTest = vm::testVoice,
+                        onContinue = vm::next,
+                        onBack = vm::back,
+                        onRetry = vm::refreshVoice,
+                        onOpenTtsSettings = { openTtsSettings(context) },
+                        onOpenSoundSettings = { openSoundSettings(context) },
+                    )
+                    2 -> ContentStep(
+                        selectedSeed = selectedSeed,
+                        selectedRoutine = selectedRoutine,
+                        onSeed = vm::setSeed,
+                        onRoutine = vm::setRoutine,
+                        onBack = vm::back,
+                        onContinue = vm::next,
+                    )
+                    else -> PinStep(
+                        finishing = finishing,
+                        onBack = vm::back,
+                        onFinish = { pin, onError -> vm.finish(pin, onError) },
+                    )
+                }
             }
         }
     }
