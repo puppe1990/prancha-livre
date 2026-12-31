@@ -7,18 +7,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
@@ -42,10 +37,9 @@ import br.com.pranchalivre.app.data.assets.AssetFiles
 import br.com.pranchalivre.app.domain.Card
 import br.com.pranchalivre.app.domain.ImageKind
 import br.com.pranchalivre.app.speech.ClipRecorder
-import br.com.pranchalivre.app.ui.AssetImage
 import br.com.pranchalivre.app.ui.BigButton
 import br.com.pranchalivre.app.ui.ScreenHeader
-import br.com.pranchalivre.app.ui.SectionCard
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -58,16 +52,21 @@ fun CardEditScreen(vm: CaregiverViewModel, assets: AssetFiles, cardId: String?, 
     val cards by vm.cards.collectAsStateWithLifecycle()
     val existing = remember(cardId, cards) { cards.firstOrNull { it.id == cardId } }
     if (cardId != null && existing == null) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            ScreenHeader(title = "Editar cartão", onBack = onBack)
-            Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                Text("Cartão não encontrado.")
-            }
-        }
+        MissingCardMessage(onBack = onBack)
         return
     }
     key(cardId ?: "new") {
         CardEditForm(vm = vm, assets = assets, existing = existing, onBack = onBack)
+    }
+}
+
+@Composable
+private fun MissingCardMessage(onBack: () -> Unit) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        ScreenHeader(title = "Editar cartão", onBack = onBack)
+        Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+            Text("Cartão não encontrado.")
+        }
     }
 }
 
@@ -84,23 +83,21 @@ private fun CardEditForm(vm: CaregiverViewModel, assets: AssetFiles, existing: C
     var error by remember { mutableStateOf<String?>(null) }
     var recording by remember { mutableStateOf(false) }
     var recorder by remember { mutableStateOf<ClipRecorder?>(null) }
-    var captureFile by remember { mutableStateOf<java.io.File?>(null) }
+    var captureFile by remember { mutableStateOf<File?>(null) }
 
     fun stopRecording(save: Boolean) {
         val active = recorder ?: return
         recorder = null
         recording = false
-        if (save) {
-            val file = active.stop()
-            if (file !=
-                null
-            ) {
-                audioFile = file.name
-            } else {
-                error = "Gravação muito curta. Tente de novo."
-            }
-        } else {
+        if (!save) {
             active.cancel()
+            return
+        }
+        val file = active.stop()
+        if (file != null) {
+            audioFile = file.name
+        } else {
+            error = "Gravação muito curta. Tente de novo."
         }
     }
 
@@ -111,10 +108,10 @@ private fun CardEditForm(vm: CaregiverViewModel, assets: AssetFiles, existing: C
             recorder = active
             recording = true
             error = null
-        } else {
-            file.delete()
-            error = "Não foi possível gravar o áudio."
+            return
         }
+        file.delete()
+        error = "Não foi possível gravar o áudio."
     }
 
     val permissionLauncher =
@@ -154,33 +151,29 @@ private fun CardEditForm(vm: CaregiverViewModel, assets: AssetFiles, existing: C
         rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
             val file = captureFile
             captureFile = null
-            if (success && file != null && file.exists()) {
-                scope.launch {
-                    val name = withContext(Dispatchers.IO) {
-                        runCatching { assets.savePhotoBytes(file.readBytes()) }.getOrNull()
-                    }
-                    file.delete()
-                    if (name != null) {
-                        photoFile = name
-                        imageKind = ImageKind.PHOTO
-                        error = null
-                    } else {
-                        error = "Não foi possível usar a foto."
-                    }
-                }
-            } else {
+            if (!success || file == null || !file.exists()) {
                 file?.delete()
+                return@rememberLauncherForActivityResult
+            }
+            scope.launch {
+                val name = withContext(Dispatchers.IO) {
+                    runCatching { assets.savePhotoBytes(file.readBytes()) }.getOrNull()
+                }
+                file.delete()
+                if (name != null) {
+                    photoFile = name
+                    imageKind = ImageKind.PHOTO
+                    error = null
+                } else {
+                    error = "Não foi possível usar a foto."
+                }
             }
         }
 
     fun launchCamera() {
         runCatching {
             val file = assets.newPhotoCaptureFile()
-            val uri = FileProvider.getUriForFile(
-                context,
-                "${context.packageName}.fileprovider",
-                file
-            )
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
             captureFile = file
             takePicture.launch(uri)
         }.onFailure {
@@ -196,13 +189,7 @@ private fun CardEditForm(vm: CaregiverViewModel, assets: AssetFiles, existing: C
 
     Column(modifier = Modifier.fillMaxSize()) {
         ScreenHeader(
-            title = if (existing ==
-                null
-            ) {
-                "Novo cartão"
-            } else {
-                "Editar cartão"
-            },
+            title = if (existing == null) "Novo cartão" else "Editar cartão",
             onBack = onBack
         )
         Column(
@@ -212,42 +199,14 @@ private fun CardEditForm(vm: CaregiverViewModel, assets: AssetFiles, existing: C
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            SectionCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    AssetImage(
-                        imageKind = imageKind,
-                        emoji = emoji.ifBlank { null },
-                        photoFile = photoFile,
-                        assets = assets,
-                        modifier = Modifier.size(76.dp),
-                        emojiSize = 48
-                    )
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("Prévia", style = MaterialTheme.typography.labelLarge)
-                        Text(
-                            text = label.ifBlank { "Palavra do cartão" },
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = if (audioFile !=
-                                null
-                            ) {
-                                "Com voz gravada"
-                            } else {
-                                "Voz do aparelho (TTS)"
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-
+            CardEditPreview(
+                imageKind = imageKind,
+                emoji = emoji.ifBlank { null },
+                photoFile = photoFile,
+                label = label,
+                hasAudio = audioFile != null,
+                assets = assets
+            )
             OutlinedTextField(
                 value = label,
                 onValueChange = { value ->
@@ -266,131 +225,45 @@ private fun CardEditForm(vm: CaregiverViewModel, assets: AssetFiles, existing: C
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
-
-            SectionCard {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        "Imagem",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        OutlinedButton(
-                            onClick = { galleryPicker() },
-                            modifier = Modifier.weight(1f),
-                            enabled = !recording
-                        ) {
-                            Text("Escolher foto")
-                        }
-                        OutlinedButton(
-                            onClick = { launchCamera() },
-                            modifier = Modifier.weight(1f),
-                            enabled = !recording
-                        ) {
-                            Text("Tirar foto")
-                        }
-                    }
-                    OutlinedTextField(
-                        value = emoji,
-                        onValueChange = { value ->
-                            emoji = value.take(8)
-                            imageKind = ImageKind.EMOJI
-                            error = null
-                        },
-                        label = { Text("Ou use um emoji (ex.: 💧)") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Text(
-                        text = if (imageKind == ImageKind.PHOTO &&
-                            photoFile != null
-                        ) {
-                            "Usando foto."
-                        } else {
-                            "Usando emoji."
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+            CardEditImageSection(
+                emoji = emoji,
+                imageKind = imageKind,
+                photoFile = photoFile,
+                enabled = !recording,
+                onPickPhoto = { galleryPicker() },
+                onTakePhoto = { launchCamera() },
+                onEmojiChange = { value ->
+                    emoji = value.take(8)
+                    imageKind = ImageKind.EMOJI
+                    error = null
                 }
-            }
-
-            SectionCard {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        "Voz",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = if (audioFile ==
-                            null
-                        ) {
-                            "Usando a voz do aparelho (TTS)."
-                        } else {
-                            "Voz gravada neste cartão (até ${MAX_RECORD_SECONDS}s)."
-                        },
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    if (recording) {
-                        Button(
-                            onClick = { stopRecording(save = true) },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text("Parar gravação")
-                        }
+            )
+            CardEditVoiceSection(
+                audioFile = audioFile,
+                recording = recording,
+                maxSeconds = MAX_RECORD_SECONDS,
+                onRecord = {
+                    val granted = ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.RECORD_AUDIO
+                    ) == PackageManager.PERMISSION_GRANTED
+                    if (granted) {
+                        startRecording()
                     } else {
-                        OutlinedButton(
-                            onClick = {
-                                if (ContextCompat.checkSelfPermission(
-                                        context,
-                                        Manifest.permission.RECORD_AUDIO
-                                    ) ==
-                                    PackageManager.PERMISSION_GRANTED
-                                ) {
-                                    startRecording()
-                                } else {
-                                    permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text("Gravar voz")
-                        }
+                        permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                     }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        OutlinedButton(
-                            onClick = { audioFile?.let(vm::previewAudio) },
-                            enabled = audioFile != null && !recording,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text("Ouvir voz")
-                        }
-                        OutlinedButton(
-                            onClick = { clearAudio() },
-                            enabled = audioFile != null && !recording,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text("Apagar voz")
-                        }
-                    }
-                }
-            }
-
+                },
+                onStop = { stopRecording(save = true) },
+                onPreview = { audioFile?.let(vm::previewAudio) },
+                onClear = { clearAudio() }
+            )
             error?.let { message ->
                 Text(
-                    message,
+                    text = message,
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
-
             BigButton(
                 text = if (existing == null) "Adicionar cartão" else "Salvar cartão",
                 onClick = {
@@ -407,7 +280,7 @@ private fun CardEditForm(vm: CaregiverViewModel, assets: AssetFiles, existing: C
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !recording
             )
-            Spacer(Modifier.padding(bottom = 8.dp))
+            Spacer(Modifier.height(8.dp))
         }
     }
 }
