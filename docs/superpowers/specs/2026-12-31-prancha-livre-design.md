@@ -247,3 +247,11 @@ produtos/prancha-livre/
 - **PIN esquecido:** aviso claro na criação de que só a limpeza de dados resolve; sem falso suporte.
 - **Escopo crescer para "app completo":** timer, treino PECS, relatórios e sync ficam fora do v1 por decisão registrada.
 - **Publicação na Play:** só depois de uso real; não prometer cura/tratamento; Data Safety coerente com "sem internet, sem coleta".
+
+## Notas de implementação (v1 entregue)
+
+- Room com `exportSchema = false` na versão 1 (schema único; a primeira migração entra junto com a v2).
+- O PDF da prancha é salvo direto pelo seletor do Android (SAF, `CreateDocument("application/pdf")`), sem `FileProvider` de compartilhamento.
+- Os testes instrumentados cobrem os componentes de UI (grade Falar, rotina até "Fim", gate do PIN) com estado/fakes leves; a validação de TTS, câmera, gravação e screen pinning é manual em aparelho físico.
+- O botão "Feito ✓" serializa o avanço da rotina com `Mutex` lendo o estado atual do DataStore, para toque duplo rápido não pular passo.
+- O cadeado do modo criança só dispara após **1,5 s** de toque contínuo (não é long-press padrão do Android).
