@@ -34,3 +34,10 @@ data class RoutineStep(
     val photoFile: String?,
     val position: Int,
 )
+
+data class DomainSnapshot(
+    val boards: List<Board>,
+    val cards: List<Card>,
+    val routines: List<Routine>,
+    val routineSteps: List<RoutineStep>,
+)
