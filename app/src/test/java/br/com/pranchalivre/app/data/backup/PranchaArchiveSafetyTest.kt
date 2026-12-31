@@ -8,10 +8,18 @@ import org.junit.Test
 class PranchaArchiveSafetyTest {
     @Test
     fun `rejeita zip slip e caminho absoluto`() {
-        assertThrows(ArchiveValidationException::class.java) { ArchiveSafety.validateEntryName("../evil.txt") }
-        assertThrows(ArchiveValidationException::class.java) { ArchiveSafety.validateEntryName("/abs/path") }
-        assertThrows(ArchiveValidationException::class.java) { ArchiveSafety.validateEntryName("images/../x.webp") }
-        assertThrows(ArchiveValidationException::class.java) { ArchiveSafety.validateEntryName("images\\x.webp") }
+        assertThrows(ArchiveValidationException::class.java) {
+            ArchiveSafety.validateEntryName("../evil.txt")
+        }
+        assertThrows(ArchiveValidationException::class.java) {
+            ArchiveSafety.validateEntryName("/abs/path")
+        }
+        assertThrows(ArchiveValidationException::class.java) {
+            ArchiveSafety.validateEntryName("images/../x.webp")
+        }
+        assertThrows(ArchiveValidationException::class.java) {
+            ArchiveSafety.validateEntryName("images\\x.webp")
+        }
     }
 
     @Test
@@ -23,10 +31,18 @@ class PranchaArchiveSafetyTest {
 
     @Test
     fun `rejeita entrada fora da lista branca`() {
-        assertThrows(ArchiveValidationException::class.java) { ArchiveSafety.validateEntryName("other/x.webp") }
-        assertThrows(ArchiveValidationException::class.java) { ArchiveSafety.validateEntryName("images/a.svg") }
-        assertThrows(ArchiveValidationException::class.java) { ArchiveSafety.validateEntryName("audio/a.mp3") }
-        assertThrows(ArchiveValidationException::class.java) { ArchiveSafety.validateEntryName("images/x.webp.exe") }
+        assertThrows(ArchiveValidationException::class.java) {
+            ArchiveSafety.validateEntryName("other/x.webp")
+        }
+        assertThrows(ArchiveValidationException::class.java) {
+            ArchiveSafety.validateEntryName("images/a.svg")
+        }
+        assertThrows(ArchiveValidationException::class.java) {
+            ArchiveSafety.validateEntryName("audio/a.mp3")
+        }
+        assertThrows(ArchiveValidationException::class.java) {
+            ArchiveSafety.validateEntryName("images/x.webp.exe")
+        }
     }
 
     @Test

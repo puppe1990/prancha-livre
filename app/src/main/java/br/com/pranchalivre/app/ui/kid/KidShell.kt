@@ -36,6 +36,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -59,18 +60,13 @@ private const val HOLD_TO_UNLOCK_MS = 1_500L
 internal enum class KidTab { FALAR, ROTINA }
 
 @Composable
-fun KidShell(
-    container: AppContainer,
-    activity: ComponentActivity,
-    settings: AppSettings,
-    onUnlocked: () -> Unit,
-) {
+fun KidShell(container: AppContainer, activity: ComponentActivity, settings: AppSettings, onUnlocked: () -> Unit) {
     val vm: KidViewModel = pranchaViewModel(key = "kid-shell") {
         KidViewModel(
             repository = container.repository,
             speaker = container.speaker,
             assets = container.assets,
-            settings = container.settings,
+            settings = container.settings
         )
     }
     val cards by vm.cards.collectAsStateWithLifecycle()
@@ -121,31 +117,31 @@ fun KidShell(
                     onStepTap = vm::speakStep,
                     onAdvance = vm::advanceRoutine,
                     onReset = vm::resetRoutine,
-                    onHoldLock = { showPin = true },
+                    onHoldLock = { showPin = true }
                 )
             } else {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 12.dp),
+                        .padding(horizontal = 12.dp)
                 ) {
                     KidTopBar(
                         tab = tab,
                         onSelect = { tab = it },
-                        onHoldLock = { showPin = true },
+                        onHoldLock = { showPin = true }
                     )
 
                     if (showSoundWarning) {
                         Surface(
                             modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                             shape = RoundedCornerShape(12.dp),
-                            color = PranchaColors.InkRaised,
+                            color = PranchaColors.InkRaised
                         ) {
                             Text(
                                 text = "Peça ajuda a um adulto: som desligado",
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = PranchaColors.Marigold,
+                                color = PranchaColors.Marigold
                             )
                         }
                     }
@@ -153,12 +149,15 @@ fun KidShell(
                     if (lastSpoken.isNotBlank()) {
                         Text(
                             text = lastSpoken,
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
+                            modifier = Modifier.fillMaxWidth().padding(
+                                horizontal = 4.dp,
+                                vertical = 2.dp
+                            ),
                             style = MaterialTheme.typography.labelSmall,
                             color = PranchaColors.Cream.copy(alpha = 0.55f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.End,
+                            textAlign = TextAlign.End
                         )
                     }
 
@@ -169,7 +168,7 @@ fun KidShell(
                                 speakingCardId = speakingCardId,
                                 columnsOverride = settings.gridColumns,
                                 assets = container.assets,
-                                onTap = vm::speak,
+                                onTap = vm::speak
                             )
                             KidTab.ROTINA -> RoutineScreen(
                                 steps = steps,
@@ -177,7 +176,7 @@ fun KidShell(
                                 assets = container.assets,
                                 onStepTap = vm::speakStep,
                                 onAdvance = vm::advanceRoutine,
-                                onReset = vm::resetRoutine,
+                                onReset = vm::resetRoutine
                             )
                         }
                     }
@@ -194,42 +193,35 @@ fun KidShell(
                 showPin = false
                 ChildMode.stopPinned(activity)
                 onUnlocked()
-            },
+            }
         )
     }
 }
 
 @Composable
-internal fun KidTopBar(
-    tab: KidTab,
-    onSelect: (KidTab) -> Unit,
-    onHoldLock: () -> Unit,
-) {
+internal fun KidTopBar(tab: KidTab, onSelect: (KidTab) -> Unit, onHoldLock: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().height(56.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         KidTabItem(
             title = "Falar",
             selected = tab == KidTab.FALAR,
             modifier = Modifier.weight(1f),
-            onClick = { onSelect(KidTab.FALAR) },
+            onClick = { onSelect(KidTab.FALAR) }
         )
         KidTabItem(
             title = "Rotina",
             selected = tab == KidTab.ROTINA,
             modifier = Modifier.weight(1f),
-            onClick = { onSelect(KidTab.ROTINA) },
+            onClick = { onSelect(KidTab.ROTINA) }
         )
         HoldLockTarget(onHoldLock = onHoldLock)
     }
 }
 
 @Composable
-internal fun HoldLockTarget(
-    onHoldLock: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+internal fun HoldLockTarget(onHoldLock: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .size(48.dp)
@@ -243,39 +235,40 @@ internal fun HoldLockTarget(
                     if (finished == null && !liftedEarly) onHoldLock()
                 }
             },
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = Icons.Default.Lock,
             contentDescription = "Abrir modo cuidador",
             tint = PranchaColors.Cream.copy(alpha = 0.34f),
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(18.dp)
         )
     }
 }
 
 @Composable
-private fun KidTabItem(
-    title: String,
-    selected: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
+private fun KidTabItem(title: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
         modifier = modifier.fillMaxHeight().clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.Center
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+            verticalArrangement = Arrangement.Center
         ) {
             Text(
                 text = title,
-                color = if (selected) PranchaColors.Cream else PranchaColors.Cream.copy(alpha = 0.52f),
+                color = if (selected) {
+                    PranchaColors.Cream
+                } else {
+                    PranchaColors.Cream.copy(
+                        alpha = 0.52f
+                    )
+                },
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                ),
+                    fontWeight = FontWeight.Bold
+                )
             )
             Spacer(Modifier.height(4.dp))
             Box(
@@ -283,9 +276,9 @@ private fun KidTabItem(
                     .width(24.dp)
                     .height(3.dp)
                     .background(
-                        color = if (selected) PranchaColors.Marigold else androidx.compose.ui.graphics.Color.Transparent,
-                        shape = RoundedCornerShape(2.dp),
-                    ),
+                        color = if (selected) PranchaColors.Marigold else Color.Transparent,
+                        shape = RoundedCornerShape(2.dp)
+                    )
             )
         }
     }

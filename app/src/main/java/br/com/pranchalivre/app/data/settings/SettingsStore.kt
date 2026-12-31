@@ -11,13 +11,15 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import br.com.pranchalivre.app.domain.PinHash
+import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import java.io.IOException
 
-private val Context.pranchaDataStore: DataStore<Preferences> by preferencesDataStore(name = "prancha_settings")
+private val Context.pranchaDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "prancha_settings"
+)
 
 data class AppSettings(
     val onboarded: Boolean = false,
@@ -28,7 +30,7 @@ data class AppSettings(
     val routineEpochDay: Long = 0L,
     val gridColumns: Int = 0,
     val keepScreenOn: Boolean = true,
-    val lockTaskEnabled: Boolean = false,
+    val lockTaskEnabled: Boolean = false
 )
 
 class SettingsStore(private val context: Context) {
@@ -71,11 +73,24 @@ class SettingsStore(private val context: Context) {
     }
 
     suspend fun setActiveBoard(id: String?) = update { preferences ->
-        if (id == null) preferences.remove(Keys.activeBoardId) else preferences[Keys.activeBoardId] = id
+        if (id ==
+            null
+        ) {
+            preferences.remove(Keys.activeBoardId)
+        } else {
+            preferences[Keys.activeBoardId] = id
+        }
     }
 
     suspend fun setActiveRoutine(id: String?) = update { preferences ->
-        if (id == null) preferences.remove(Keys.activeRoutineId) else preferences[Keys.activeRoutineId] = id
+        if (id ==
+            null
+        ) {
+            preferences.remove(Keys.activeRoutineId)
+        } else {
+            preferences[Keys.activeRoutineId] =
+                id
+        }
     }
 
     suspend fun setRoutineProgress(stepIndex: Int, epochDay: Long) {
@@ -108,7 +123,7 @@ class SettingsStore(private val context: Context) {
             routineEpochDay = preferences[Keys.routineEpochDay] ?: 0L,
             gridColumns = preferences[Keys.gridColumns] ?: 0,
             keepScreenOn = preferences[Keys.keepScreenOn] ?: true,
-            lockTaskEnabled = preferences[Keys.lockTaskEnabled] ?: false,
+            lockTaskEnabled = preferences[Keys.lockTaskEnabled] ?: false
         )
     }
 }

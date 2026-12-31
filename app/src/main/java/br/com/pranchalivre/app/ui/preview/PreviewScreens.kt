@@ -36,7 +36,7 @@ fun FalarPreview() {
                 speakingCardId = "seed-02",
                 columnsOverride = 0,
                 assets = assets,
-                onTap = {},
+                onTap = {}
             )
         }
     }
@@ -54,13 +54,19 @@ fun RotinaPreview() {
                 assets = assets,
                 onStepTap = {},
                 onAdvance = {},
-                onReset = {},
+                onReset = {}
             )
         }
     }
 }
 
-@Preview(name = "03-cuidador", group = "readme", widthDp = 412, heightDp = 915, showBackground = true)
+@Preview(
+    name = "03-cuidador",
+    group = "readme",
+    widthDp = 412,
+    heightDp = 915,
+    showBackground = true
+)
 @Composable
 fun CuidadorPreview() {
     PranchaLivreTheme(darkTheme = false) {
@@ -70,7 +76,7 @@ fun CuidadorPreview() {
             onVoice = {},
             onSettings = {},
             onBackToKid = {},
-            handleBack = false,
+            handleBack = false
         )
     }
 }
@@ -93,18 +99,14 @@ fun DexPreview() {
                 onStepTap = {},
                 onAdvance = {},
                 onReset = {},
-                onHoldLock = {},
+                onHoldLock = {}
             )
         }
     }
 }
 
 @Composable
-private fun PreviewKidFrame(
-    tab: KidTab,
-    lastSpoken: String,
-    content: @Composable () -> Unit,
-) {
+private fun PreviewKidFrame(tab: KidTab, lastSpoken: String, content: @Composable () -> Unit) {
     Surface(modifier = Modifier.fillMaxSize(), color = PranchaColors.Ink) {
         Column(modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
             KidTopBar(tab = tab, onSelect = {}, onHoldLock = {})
@@ -115,7 +117,7 @@ private fun PreviewKidFrame(
                     style = MaterialTheme.typography.labelSmall,
                     color = PranchaColors.Cream.copy(alpha = 0.55f),
                     textAlign = TextAlign.End,
-                    maxLines = 1,
+                    maxLines = 1
                 )
             }
             Column(modifier = Modifier.weight(1f).fillMaxWidth()) {

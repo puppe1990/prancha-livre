@@ -12,15 +12,11 @@ data class PranchaManifest(
     val boards: List<BoardDto>,
     val cards: List<CardDto>,
     val routines: List<RoutineDto>,
-    val routineSteps: List<RoutineStepDto>,
+    val routineSteps: List<RoutineStepDto>
 )
 
 @Serializable
-data class BoardDto(
-    val id: String,
-    val name: String,
-    val position: Int,
-)
+data class BoardDto(val id: String, val name: String, val position: Int)
 
 @Serializable
 data class CardDto(
@@ -32,14 +28,11 @@ data class CardDto(
     val emoji: String? = null,
     val photoFile: String? = null,
     val audioFile: String? = null,
-    val position: Int,
+    val position: Int
 )
 
 @Serializable
-data class RoutineDto(
-    val id: String,
-    val name: String,
-)
+data class RoutineDto(val id: String, val name: String)
 
 @Serializable
 data class RoutineStepDto(
@@ -49,5 +42,5 @@ data class RoutineStepDto(
     val imageKind: String,
     val emoji: String? = null,
     val photoFile: String? = null,
-    val position: Int,
+    val position: Int
 )

@@ -31,7 +31,8 @@ private const val CAREGIVER_MAX_WIDTH_DP = 760
 
 @Composable
 fun CaregiverHost(container: AppContainer, onBackToKid: () -> Unit) {
-    val vm: CaregiverViewModel = pranchaViewModel(key = "caregiver") { CaregiverViewModel(container) }
+    val vm: CaregiverViewModel =
+        pranchaViewModel(key = "caregiver") { CaregiverViewModel(container) }
     val navController = rememberNavController()
     val message by vm.message.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -46,7 +47,7 @@ fun CaregiverHost(container: AppContainer, onBackToKid: () -> Unit) {
     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Box(
             modifier = Modifier.fillMaxSize().safeDrawingPadding(),
-            contentAlignment = Alignment.TopCenter,
+            contentAlignment = Alignment.TopCenter
         ) {
             Box(modifier = Modifier.widthIn(max = CAREGIVER_MAX_WIDTH_DP.dp).fillMaxSize()) {
                 NavHost(navController = navController, startDestination = "home") {
@@ -56,14 +57,16 @@ fun CaregiverHost(container: AppContainer, onBackToKid: () -> Unit) {
                             onRoutine = { navController.navigate("routine") },
                             onVoice = { navController.navigate("voice") },
                             onSettings = { navController.navigate("settings") },
-                            onBackToKid = onBackToKid,
+                            onBackToKid = onBackToKid
                         )
                     }
                     composable("cards") {
                         CardsScreen(
                             vm = vm,
                             onBack = { navController.popBackStack() },
-                            onEdit = { cardId -> navController.navigate("card/${cardId ?: NEW_CARD}") },
+                            onEdit = { cardId ->
+                                navController.navigate("card/${cardId ?: NEW_CARD}")
+                            }
                         )
                     }
                     composable("card/{cardId}") { entry ->
@@ -72,14 +75,14 @@ fun CaregiverHost(container: AppContainer, onBackToKid: () -> Unit) {
                             vm = vm,
                             assets = container.assets,
                             cardId = cardId,
-                            onBack = { navController.popBackStack() },
+                            onBack = { navController.popBackStack() }
                         )
                     }
                     composable("routine") {
                         RoutineEditScreen(
                             vm = vm,
                             assets = container.assets,
-                            onBack = { navController.popBackStack() },
+                            onBack = { navController.popBackStack() }
                         )
                     }
                     composable("voice") {
@@ -89,7 +92,7 @@ fun CaregiverHost(container: AppContainer, onBackToKid: () -> Unit) {
                         SettingsScreen(
                             vm = vm,
                             resolver = context.contentResolver,
-                            onBack = { navController.popBackStack() },
+                            onBack = { navController.popBackStack() }
                         )
                     }
                 }
@@ -103,13 +106,13 @@ fun CaregiverHost(container: AppContainer, onBackToKid: () -> Unit) {
                             .clickable { vm.clearMessage() },
                         shape = RoundedCornerShape(14.dp),
                         color = MaterialTheme.colorScheme.inverseSurface,
-                        shadowElevation = 6.dp,
+                        shadowElevation = 6.dp
                     ) {
                         Text(
                             text = currentMessage,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                             color = MaterialTheme.colorScheme.inverseOnSurface,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodyMedium
                         )
                     }
                 }

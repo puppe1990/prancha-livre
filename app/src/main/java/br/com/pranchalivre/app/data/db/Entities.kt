@@ -6,11 +6,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 @Entity(tableName = "boards")
-data class BoardEntity(
-    @PrimaryKey val id: String,
-    val name: String,
-    val position: Int,
-)
+data class BoardEntity(@PrimaryKey val id: String, val name: String, val position: Int)
 
 @Entity(
     tableName = "cards",
@@ -19,10 +15,10 @@ data class BoardEntity(
             entity = BoardEntity::class,
             parentColumns = ["id"],
             childColumns = ["boardId"],
-            onDelete = ForeignKey.CASCADE,
-        ),
+            onDelete = ForeignKey.CASCADE
+        )
     ],
-    indices = [Index("boardId")],
+    indices = [Index("boardId")]
 )
 data class CardEntity(
     @PrimaryKey val id: String,
@@ -33,14 +29,11 @@ data class CardEntity(
     val emoji: String?,
     val photoFile: String?,
     val audioFile: String?,
-    val position: Int,
+    val position: Int
 )
 
 @Entity(tableName = "routines")
-data class RoutineEntity(
-    @PrimaryKey val id: String,
-    val name: String,
-)
+data class RoutineEntity(@PrimaryKey val id: String, val name: String)
 
 @Entity(
     tableName = "routine_steps",
@@ -49,10 +42,10 @@ data class RoutineEntity(
             entity = RoutineEntity::class,
             parentColumns = ["id"],
             childColumns = ["routineId"],
-            onDelete = ForeignKey.CASCADE,
-        ),
+            onDelete = ForeignKey.CASCADE
+        )
     ],
-    indices = [Index("routineId")],
+    indices = [Index("routineId")]
 )
 data class RoutineStepEntity(
     @PrimaryKey val id: String,
@@ -61,5 +54,5 @@ data class RoutineStepEntity(
     val imageKind: String,
     val emoji: String?,
     val photoFile: String?,
-    val position: Int,
+    val position: Int
 )

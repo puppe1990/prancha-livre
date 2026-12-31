@@ -29,11 +29,10 @@ class KidBoardTest {
         emoji = emoji,
         photoFile = null,
         audioFile = null,
-        position = 0,
+        position = 0
     )
 
-    private fun assets(): AssetFiles =
-        AssetFiles(InstrumentationRegistry.getInstrumentation().targetContext)
+    private fun assets(): AssetFiles = AssetFiles(InstrumentationRegistry.getInstrumentation().targetContext)
 
     @Test
     fun tappingCardCallsOnTapWithTheCard() {
@@ -46,7 +45,7 @@ class KidBoardTest {
                     speakingCardId = null,
                     columnsOverride = 3,
                     assets = assets(),
-                    onTap = { tapped += it },
+                    onTap = { tapped += it }
                 )
             }
         }
@@ -66,7 +65,7 @@ class KidBoardTest {
                     speakingCardId = null,
                     columnsOverride = 3,
                     assets = assets(),
-                    onTap = {},
+                    onTap = {}
                 )
             }
         }

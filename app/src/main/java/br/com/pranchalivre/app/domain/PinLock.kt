@@ -6,10 +6,7 @@ import java.util.Base64
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
-data class PinHash(
-    val hash: String,
-    val salt: String,
-)
+data class PinHash(val hash: String, val salt: String)
 
 object PinLock {
     private const val ITERATIONS = 120_000

@@ -17,7 +17,7 @@ class OnboardingViewModel(
     private val repository: PranchaRepository,
     private val settings: SettingsStore,
     private val speaker: Speaker,
-    private val volumeProbe: MediaVolumeProbe,
+    private val volumeProbe: MediaVolumeProbe
 ) : ViewModel() {
     private val _step = MutableStateFlow(0)
     val step: StateFlow<Int> = _step.asStateFlow()

@@ -53,22 +53,18 @@ import br.com.pranchalivre.app.domain.ImageKind
 @Composable
 inline fun <reified VM : ViewModel> pranchaViewModel(key: String? = null, crossinline create: () -> VM): VM = viewModel(
     key = key,
-    factory = viewModelFactory { initializer { create() } },
+    factory = viewModelFactory { initializer { create() } }
 )
 
 @Composable
-fun Pictogram(
-    emoji: String?,
-    modifier: Modifier = Modifier,
-    emojiSize: Int = 40,
-) {
+fun Pictogram(emoji: String?, modifier: Modifier = Modifier, emojiSize: Int = 40) {
     val drawable = pictogramForEmoji(emoji)
     if (drawable != null) {
         Image(
             painter = painterResource(drawable),
             contentDescription = null,
             modifier = modifier,
-            contentScale = ContentScale.Fit,
+            contentScale = ContentScale.Fit
         )
         return
     }
@@ -77,7 +73,7 @@ fun Pictogram(
             text = emoji?.takeIf { it.isNotBlank() } ?: "?",
             fontSize = emojiSize.sp,
             textAlign = TextAlign.Center,
-            lineHeight = (emojiSize * 1.15f).sp,
+            lineHeight = (emojiSize * 1.15f).sp
         )
     }
 }
@@ -89,7 +85,7 @@ fun AssetImage(
     photoFile: String?,
     assets: AssetFiles,
     modifier: Modifier = Modifier,
-    emojiSize: Int = 40,
+    emojiSize: Int = 40
 ) {
     if (imageKind == ImageKind.PHOTO && photoFile != null) {
         val file = remember(photoFile) { assets.imageFile(photoFile) }
@@ -101,7 +97,7 @@ fun AssetImage(
                 bitmap = bitmap.asImageBitmap(),
                 contentDescription = null,
                 modifier = modifier,
-                contentScale = ContentScale.Fit,
+                contentScale = ContentScale.Fit
             )
             return
         }
@@ -114,16 +110,13 @@ fun AssetImage(
         Text(
             text = emoji?.takeIf { it.isNotBlank() } ?: "?",
             fontSize = emojiSize.sp,
-            textAlign = TextAlign.Center,
+            textAlign = TextAlign.Center
         )
     }
 }
 
 @Composable
-fun SoundBars(
-    color: Color,
-    modifier: Modifier = Modifier,
-) {
+fun SoundBars(color: Color, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.size(width = 22.dp, height = 18.dp)) {
         val barWidth = 4.dp.toPx()
         val gap = 3.dp.toPx()
@@ -137,23 +130,19 @@ fun SoundBars(
                 color = color,
                 topLeft = Offset(left, size.height - height),
                 size = Size(barWidth, height),
-                cornerRadius = CornerRadius(barWidth / 2f),
+                cornerRadius = CornerRadius(barWidth / 2f)
             )
         }
     }
 }
 
 @Composable
-fun VoiceWaveform(
-    color: Color,
-    accent: Color,
-    modifier: Modifier = Modifier,
-) {
+fun VoiceWaveform(color: Color, accent: Color, modifier: Modifier = Modifier) {
     val bars = remember {
         listOf(
             0.18f, 0.34f, 0.52f, 0.38f, 0.74f, 0.92f, 0.62f, 0.44f, 0.8f,
             1f, 0.66f, 0.36f, 0.56f, 0.84f, 0.97f, 0.7f, 0.46f, 0.62f,
-            0.86f, 0.54f, 0.34f, 0.68f, 0.42f, 0.26f, 0.16f,
+            0.86f, 0.54f, 0.34f, 0.68f, 0.42f, 0.26f, 0.16f
         )
     }
     Canvas(modifier = modifier.height(56.dp).fillMaxWidth()) {
@@ -174,31 +163,27 @@ fun VoiceWaveform(
                 color = barColor,
                 topLeft = Offset(left, center - height / 2f),
                 size = Size(barWidth, height),
-                cornerRadius = CornerRadius(barWidth / 2f),
+                cornerRadius = CornerRadius(barWidth / 2f)
             )
         }
     }
 }
 
 @Composable
-fun ScreenHeader(
-    title: String,
-    onBack: (() -> Unit)? = null,
-    actions: @Composable RowScope.() -> Unit = {},
-) {
+fun ScreenHeader(title: String, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(64.dp)
             .padding(horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         if (onBack != null) {
             IconButton(onClick = onBack) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Voltar",
-                    tint = MaterialTheme.colorScheme.onBackground,
+                    tint = MaterialTheme.colorScheme.onBackground
                 )
             }
         } else {
@@ -208,7 +193,7 @@ fun ScreenHeader(
             text = title,
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f)
         )
         actions()
     }
@@ -220,7 +205,7 @@ fun BigButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    height: Dp = 56.dp,
+    height: Dp = 56.dp
 ) {
     Button(
         onClick = onClick,
@@ -230,13 +215,13 @@ fun BigButton(
         contentPadding = PaddingValues(horizontal = 24.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-        ),
+            contentColor = MaterialTheme.colorScheme.onPrimary
+        )
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge.copy(fontSize = 17.sp),
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.Bold
         )
     }
 }
@@ -247,7 +232,7 @@ fun SecondaryBigButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    height: Dp = 56.dp,
+    height: Dp = 56.dp
 ) {
     OutlinedButton(
         onClick = onClick,
@@ -255,31 +240,31 @@ fun SecondaryBigButton(
         modifier = modifier.height(height),
         shape = RoundedCornerShape(14.dp),
         contentPadding = PaddingValues(horizontal = 24.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onBackground.copy(alpha = if (enabled) 0.75f else 0.25f)),
+        border = BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.onBackground.copy(alpha = if (enabled) 0.75f else 0.25f)
+        ),
         colors = ButtonDefaults.outlinedButtonColors(
             contentColor = MaterialTheme.colorScheme.onBackground,
-            disabledContentColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f),
-        ),
+            disabledContentColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f)
+        )
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge.copy(fontSize = 17.sp),
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.Bold
         )
     }
 }
 
 @Composable
-fun SectionCard(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
+fun SectionCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        content = content,
+        content = content
     )
 }
 
@@ -289,7 +274,7 @@ fun ConfirmDialog(
     text: String,
     confirmLabel: String = "Confirmar",
     onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
+    onDismiss: () -> Unit
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -302,6 +287,6 @@ fun ConfirmDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("Cancelar") }
-        },
+        }
     )
 }

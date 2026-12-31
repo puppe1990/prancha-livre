@@ -11,16 +11,16 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import br.com.pranchalivre.app.domain.Card
 import br.com.pranchalivre.app.domain.spokenTextFor
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withTimeoutOrNull
 
 class AndroidSpeaker(context: Context) : Speaker {
     private val appContext = context.applicationContext
@@ -30,7 +30,7 @@ class AndroidSpeaker(context: Context) : Speaker {
         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
         .build()
     private val focusRequest: AudioFocusRequest = AudioFocusRequest.Builder(
-        AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK,
+        AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
     )
         .setAudioAttributes(audioAttributes)
         .setOnAudioFocusChangeListener { }
@@ -52,10 +52,7 @@ class AndroidSpeaker(context: Context) : Speaker {
     private val released = AtomicBoolean(false)
     private val pending = ConcurrentHashMap<String, PendingSpeech>()
 
-    private data class PendingSpeech(
-        val deferred: kotlinx.coroutines.CompletableDeferred<Boolean>,
-        val cardId: String?,
-    )
+    private data class PendingSpeech(val deferred: kotlinx.coroutines.CompletableDeferred<Boolean>, val cardId: String?)
 
     init {
         initializeTts()
@@ -83,7 +80,8 @@ class AndroidSpeaker(context: Context) : Speaker {
         val results = mutableListOf<TestResult>()
         cards.forEach { card ->
             if (_state.value != VoiceState.READY) {
-                results += TestResult(card.id, card.label, ok = false, message = messageFor(_state.value))
+                results +=
+                    TestResult(card.id, card.label, ok = false, message = messageFor(_state.value))
                 return@forEach
             }
             stopCurrent()
@@ -98,7 +96,13 @@ class AndroidSpeaker(context: Context) : Speaker {
                     card.id,
                     card.label,
                     ok = false,
-                    message = if (completed == null) "sem resposta em ${TEST_TIMEOUT_MS / 1000}s" else "falha ao tocar",
+                    message = if (completed ==
+                        null
+                    ) {
+                        "sem resposta em ${TEST_TIMEOUT_MS / 1000}s"
+                    } else {
+                        "falha ao tocar"
+                    }
                 )
             }
             delay(300)
@@ -189,19 +193,24 @@ class AndroidSpeaker(context: Context) : Speaker {
         card: Card,
         audioFile: File?,
         waitForCompletion: Boolean,
-        externalDeferred: kotlinx.coroutines.CompletableDeferred<Boolean>? = null,
+        externalDeferred: kotlinx.coroutines.CompletableDeferred<Boolean>? = null
     ) {
         stopCurrent()
         val clip = audioFile?.takeIf { it.isFile && it.length() > 0 }
         if (clip != null && playClip(card, clip, externalDeferred)) return
-        startTts(spokenTextFor(card), cardId = card.id, waitForCompletion = waitForCompletion, externalDeferred = externalDeferred)
+        startTts(
+            spokenTextFor(card),
+            cardId = card.id,
+            waitForCompletion = waitForCompletion,
+            externalDeferred = externalDeferred
+        )
     }
 
     private fun startTts(
         text: String,
         cardId: String?,
         waitForCompletion: Boolean,
-        externalDeferred: kotlinx.coroutines.CompletableDeferred<Boolean>? = null,
+        externalDeferred: kotlinx.coroutines.CompletableDeferred<Boolean>? = null
     ) {
         val engine = tts
         if (engine == null || _state.value != VoiceState.READY) {
@@ -231,7 +240,7 @@ class AndroidSpeaker(context: Context) : Speaker {
     private fun playClip(
         card: Card,
         clip: File,
-        externalDeferred: kotlinx.coroutines.CompletableDeferred<Boolean>?,
+        externalDeferred: kotlinx.coroutines.CompletableDeferred<Boolean>?
     ): Boolean {
         val deferred = externalDeferred ?: kotlinx.coroutines.CompletableDeferred()
         return try {
@@ -262,7 +271,11 @@ class AndroidSpeaker(context: Context) : Speaker {
         }
     }
 
-    private fun finishPlayer(finished: MediaPlayer, deferred: kotlinx.coroutines.CompletableDeferred<Boolean>, ok: Boolean) {
+    private fun finishPlayer(
+        finished: MediaPlayer,
+        deferred: kotlinx.coroutines.CompletableDeferred<Boolean>,
+        ok: Boolean
+    ) {
         deferred.complete(ok)
         if (player === finished) {
             player = null

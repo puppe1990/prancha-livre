@@ -8,7 +8,7 @@ import androidx.room.RoomDatabase
 @Database(
     entities = [BoardEntity::class, CardEntity::class, RoutineEntity::class, RoutineStepEntity::class],
     version = 1,
-    exportSchema = false,
+    exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun boardDao(): BoardDao
@@ -25,7 +25,7 @@ abstract class AppDatabase : RoomDatabase() {
         fun open(context: Context): AppDatabase = Room.databaseBuilder(
             context.applicationContext,
             AppDatabase::class.java,
-            NAME,
+            NAME
         ).build()
     }
 }

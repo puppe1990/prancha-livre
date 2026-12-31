@@ -57,15 +57,19 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 APK de debug: `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Testes
+## Testes, CI e pre-commit
 
 ```bash
-./gradlew testDebugUnitTest lintDebug assembleDebug   # JVM + lint + build
-./gradlew connectedDebugAndroidTest                   # instrumentados (precisa de aparelho/emulador)
+./gradlew ktlintCheck lintDebug testDebugUnitTest assembleDebug   # gate completo
+./gradlew ktlintFormat                                           # formata Kotlin
+./gradlew connectedDebugAndroidTest                              # instrumentados (aparelho/emulador)
 ```
 
 - **JVM (35 testes):** rotina (avanço, fim, reset por dia, índice inválido), PIN (PBKDF2, salt, formato), fala (clipe > texto > rótulo), seed (29 cartões, 6 passos), manifest do backup (round-trip, versão, referências, assets) e segurança do zip (zip-slip, lista branca, limites).
 - **Instrumentados:** grade Falar (toque chama o cartão), rotina até "Fim" e reset, PIN correto/errado.
+- **Formatação:** ktlint 1.8 via `org.jlleitschuh.gradle.ktlint`, estilo `android_studio` no `.editorconfig`, `max_line_length = 120`.
+- **Pre-commit:** `.githooks/pre-commit` roda `ktlintCheck`, `lintDebug` e `testDebugUnitTest`. Ative no clone com `git config core.hooksPath .githooks`.
+- **CI:** `.github/workflows/ci.yml` (push/PR em `main`): Java 17, Android SDK 36, `ktlintCheck`, `lintDebug`, `testDebugUnitTest`, `assembleDebug` e `assembleDebugAndroidTest`; sobe o APK de debug como artefato.
 
 ## Arquitetura
 

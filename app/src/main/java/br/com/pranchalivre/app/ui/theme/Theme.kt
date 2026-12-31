@@ -34,14 +34,14 @@ val FrauncesFamily = FontFamily(
     Font(R.font.fraunces_semibold, weight = FontWeight.Normal),
     Font(R.font.fraunces_semibold, weight = FontWeight.Medium),
     Font(R.font.fraunces_semibold, weight = FontWeight.SemiBold),
-    Font(R.font.fraunces_semibold, weight = FontWeight.Bold),
+    Font(R.font.fraunces_semibold, weight = FontWeight.Bold)
 )
 
 val AtkinsonFamily = FontFamily(
     Font(R.font.atkinson_regular, weight = FontWeight.Normal),
     Font(R.font.atkinson_regular, weight = FontWeight.Medium),
     Font(R.font.atkinson_bold, weight = FontWeight.SemiBold),
-    Font(R.font.atkinson_bold, weight = FontWeight.Bold),
+    Font(R.font.atkinson_bold, weight = FontWeight.Bold)
 )
 
 private val PranchaTypography = Typography(
@@ -49,92 +49,92 @@ private val PranchaTypography = Typography(
         fontFamily = FrauncesFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 52.sp,
-        lineHeight = 56.sp,
+        lineHeight = 56.sp
     ),
     displayMedium = TextStyle(
         fontFamily = FrauncesFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 44.sp,
-        lineHeight = 48.sp,
+        lineHeight = 48.sp
     ),
     displaySmall = TextStyle(
         fontFamily = FrauncesFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 38.sp,
-        lineHeight = 42.sp,
+        lineHeight = 42.sp
     ),
     headlineLarge = TextStyle(
         fontFamily = FrauncesFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 34.sp,
-        lineHeight = 38.sp,
+        lineHeight = 38.sp
     ),
     headlineMedium = TextStyle(
         fontFamily = FrauncesFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 30.sp,
-        lineHeight = 34.sp,
+        lineHeight = 34.sp
     ),
     headlineSmall = TextStyle(
         fontFamily = FrauncesFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 26.sp,
-        lineHeight = 30.sp,
+        lineHeight = 30.sp
     ),
     titleLarge = TextStyle(
         fontFamily = FrauncesFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 24.sp,
-        lineHeight = 28.sp,
+        lineHeight = 28.sp
     ),
     titleMedium = TextStyle(
         fontFamily = AtkinsonFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 17.sp,
-        lineHeight = 22.sp,
+        lineHeight = 22.sp
     ),
     titleSmall = TextStyle(
         fontFamily = AtkinsonFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 15.sp,
-        lineHeight = 20.sp,
+        lineHeight = 20.sp
     ),
     bodyLarge = TextStyle(
         fontFamily = AtkinsonFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
-        lineHeight = 23.sp,
+        lineHeight = 23.sp
     ),
     bodyMedium = TextStyle(
         fontFamily = AtkinsonFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
-        lineHeight = 20.sp,
+        lineHeight = 20.sp
     ),
     bodySmall = TextStyle(
         fontFamily = AtkinsonFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
-        lineHeight = 16.sp,
+        lineHeight = 16.sp
     ),
     labelLarge = TextStyle(
         fontFamily = AtkinsonFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 15.sp,
-        lineHeight = 20.sp,
+        lineHeight = 20.sp
     ),
     labelMedium = TextStyle(
         fontFamily = AtkinsonFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 13.sp,
-        lineHeight = 18.sp,
+        lineHeight = 18.sp
     ),
     labelSmall = TextStyle(
         fontFamily = AtkinsonFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
-        lineHeight = 16.sp,
-    ),
+        lineHeight = 16.sp
+    )
 )
 
 private val LightColors = lightColorScheme(
@@ -157,7 +157,7 @@ private val LightColors = lightColorScheme(
     outline = PranchaColors.InkMuted,
     outlineVariant = PranchaColors.Hairline,
     error = PranchaColors.Error,
-    onError = PranchaColors.Cream,
+    onError = PranchaColors.Cream
 )
 
 private val DarkColors = darkColorScheme(
@@ -180,17 +180,14 @@ private val DarkColors = darkColorScheme(
     outline = Color(0xFF78908A),
     outlineVariant = Color(0x33FFFBF2),
     error = Color(0xFFF0A28F),
-    onError = PranchaColors.Ink,
+    onError = PranchaColors.Ink
 )
 
 @Composable
-fun PranchaLivreTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit,
-) {
+fun PranchaLivreTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColors else LightColors,
         typography = PranchaTypography,
-        content = content,
+        content = content
     )
 }

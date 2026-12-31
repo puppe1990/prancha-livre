@@ -22,13 +22,13 @@ fun PranchaApp(container: AppContainer, activity: ComponentActivity) {
         !current.onboarded -> OnboardingScreen(container = container)
         caregiverOpen -> CaregiverHost(
             container = container,
-            onBackToKid = { caregiverOpen = false },
+            onBackToKid = { caregiverOpen = false }
         )
         else -> KidShell(
             container = container,
             activity = activity,
             settings = current,
-            onUnlocked = { caregiverOpen = true },
+            onUnlocked = { caregiverOpen = true }
         )
     }
 }

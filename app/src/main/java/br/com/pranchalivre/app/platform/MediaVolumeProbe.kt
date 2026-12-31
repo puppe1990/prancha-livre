@@ -4,7 +4,9 @@ import android.content.Context
 import android.media.AudioManager
 
 class MediaVolumeProbe(context: Context) {
-    private val audioManager = context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    private val audioManager = context.applicationContext.getSystemService(
+        Context.AUDIO_SERVICE
+    ) as AudioManager
 
     fun isMuted(): Boolean = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC) == 0
 

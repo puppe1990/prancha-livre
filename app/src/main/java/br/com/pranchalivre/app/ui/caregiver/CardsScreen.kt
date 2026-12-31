@@ -37,11 +37,7 @@ import br.com.pranchalivre.app.ui.ConfirmDialog
 import br.com.pranchalivre.app.ui.ScreenHeader
 
 @Composable
-fun CardsScreen(
-    vm: CaregiverViewModel,
-    onBack: () -> Unit,
-    onEdit: (String?) -> Unit,
-) {
+fun CardsScreen(vm: CaregiverViewModel, onBack: () -> Unit, onEdit: (String?) -> Unit) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val cards by vm.cards.collectAsStateWithLifecycle()
     var pendingDelete by remember { mutableStateOf<Card?>(null) }
@@ -54,12 +50,15 @@ fun CardsScreen(
                 if (settings.activeBoardId != null) {
                     TextButton(onClick = { onEdit(null) }) { Text("Adicionar") }
                 }
-            },
+            }
         )
 
         if (settings.activeBoardId == null) {
             Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                     Text("Nenhuma prancha ainda.", style = MaterialTheme.typography.titleMedium)
                     Button(onClick = vm::createBoardIfMissing) { Text("Criar prancha") }
                 }
@@ -69,7 +68,10 @@ fun CardsScreen(
 
         if (cards.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                     Text("Nenhum cartão ainda.", style = MaterialTheme.typography.titleMedium)
                     Button(onClick = { onEdit(null) }) { Text("Adicionar cartão") }
                 }
@@ -80,7 +82,7 @@ fun CardsScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             itemsIndexed(cards, key = { _, card -> card.id }) { index, card ->
                 CardRow(
@@ -91,7 +93,7 @@ fun CardsScreen(
                     onMoveUp = { vm.moveCard(card.id, -1) },
                     onMoveDown = { vm.moveCard(card.id, 1) },
                     onEdit = { onEdit(card.id) },
-                    onDelete = { pendingDelete = card },
+                    onDelete = { pendingDelete = card }
                 )
             }
         }
@@ -107,7 +109,7 @@ fun CardsScreen(
                 vm.deleteCard(cardToDelete.id)
                 pendingDelete = null
             },
-            onDismiss = { pendingDelete = null },
+            onDismiss = { pendingDelete = null }
         )
     }
 }
@@ -121,18 +123,21 @@ private fun CardRow(
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
     onEdit: () -> Unit,
-    onDelete: () -> Unit,
+    onDelete: () -> Unit
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        tonalElevation = 1.dp,
+        tonalElevation = 1.dp
     ) {
         Column(Modifier.padding(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    color = MaterialTheme.colorScheme.surfaceVariant
                 ) {
                     AssetImage(
                         imageKind = card.imageKind,
@@ -140,23 +145,42 @@ private fun CardRow(
                         photoFile = card.photoFile,
                         assets = assets,
                         modifier = Modifier.size(52.dp),
-                        emojiSize = 28,
+                        emojiSize = 28
                     )
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(card.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        card.label,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
                     val details = buildString {
                         if (!card.spokenText.isNullOrBlank() && card.spokenText != card.label) {
                             append("fala: ${card.spokenText} · ")
                         }
-                        append(if (card.imageKind == br.com.pranchalivre.app.domain.ImageKind.PHOTO) "foto" else "emoji")
+                        append(
+                            if (card.imageKind ==
+                                br.com.pranchalivre.app.domain.ImageKind.PHOTO
+                            ) {
+                                "foto"
+                            } else {
+                                "emoji"
+                            }
+                        )
                         if (card.audioFile != null) append(" · voz gravada")
                     }
-                    Text(details, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        details,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
             Spacer(Modifier.height(6.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
                 RowAction("Subir", enabled = canMoveUp, onClick = onMoveUp)
                 RowAction("Descer", enabled = canMoveDown, onClick = onMoveDown)
                 RowAction("Editar", enabled = true, onClick = onEdit)

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -37,11 +36,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 @Composable
-fun PinGateDialog(
-    settings: AppSettings,
-    onCancel: () -> Unit,
-    onUnlocked: () -> Unit,
-) {
+fun PinGateDialog(settings: AppSettings, onCancel: () -> Unit, onUnlocked: () -> Unit) {
     var pin by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var attempts by remember { mutableIntStateOf(0) }
@@ -91,9 +86,13 @@ fun PinGateDialog(
         Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surface) {
             Column(
                 modifier = Modifier.padding(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("Modo cuidador", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(
+                    "Modo cuidador",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
                 Spacer(Modifier.height(4.dp))
                 Text("Digite o PIN de 4 dígitos", style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(12.dp))
@@ -101,18 +100,18 @@ fun PinGateDialog(
                     repeat(4) { index ->
                         Box(
                             modifier = Modifier.size(44.dp),
-                            contentAlignment = Alignment.Center,
+                            contentAlignment = Alignment.Center
                         ) {
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
                                 color = MaterialTheme.colorScheme.surfaceVariant,
-                                modifier = Modifier.size(40.dp),
+                                modifier = Modifier.size(40.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Text(
                                         text = if (index < pin.length) "●" else "",
                                         fontSize = 20.sp,
-                                        fontWeight = FontWeight.Bold,
+                                        fontWeight = FontWeight.Bold
                                     )
                                 }
                             }
@@ -124,7 +123,7 @@ fun PinGateDialog(
                     Text(
                         text = if (locked) "$message (${remainingSeconds}s)" else message,
                         color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyMedium
                     )
                 }
                 Spacer(Modifier.height(12.dp))
@@ -136,7 +135,7 @@ fun PinGateDialog(
                         onClick = { pin = pin.dropLast(1) },
                         enabled = pin.isNotEmpty(),
                         modifier = Modifier.weight(1f).height(60.dp),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(14.dp)
                     ) {
                         Text("⌫", fontSize = 22.sp)
                     }
@@ -144,7 +143,7 @@ fun PinGateDialog(
                         onClick = { if (!locked) pin = (pin + "0").take(4) },
                         enabled = !locked,
                         modifier = Modifier.weight(1f).height(60.dp),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(14.dp)
                     ) {
                         Text("0", fontSize = 24.sp, fontWeight = FontWeight.Bold)
                     }
@@ -162,14 +161,14 @@ fun PinGateDialog(
 private fun KeypadRow(digits: List<String>, locked: Boolean, onDigit: (String) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         digits.forEach { digit ->
             OutlinedButton(
                 onClick = { onDigit(digit) },
                 enabled = !locked,
                 modifier = Modifier.weight(1f).height(60.dp),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(14.dp)
             ) {
                 Text(digit, fontSize = 24.sp, fontWeight = FontWeight.Bold)
             }

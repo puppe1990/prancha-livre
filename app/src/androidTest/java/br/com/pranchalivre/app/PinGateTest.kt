@@ -52,7 +52,10 @@ class PinGateTest {
             compose.onNodeWithText(digit).performClick()
         }
         compose.waitUntil(timeoutMillis = 5_000) {
-            compose.onAllNodesWithText("PIN incorreto", substring = true).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText(
+                "PIN incorreto",
+                substring = true
+            ).fetchSemanticsNodes().isNotEmpty()
         }
 
         assertFalse(unlocked)

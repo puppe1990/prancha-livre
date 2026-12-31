@@ -12,30 +12,32 @@ import br.com.pranchalivre.app.domain.ImageKind
 import br.com.pranchalivre.app.domain.Routine
 import br.com.pranchalivre.app.domain.RoutineStep
 import br.com.pranchalivre.app.domain.SeedContent
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import java.util.UUID
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class PranchaRepository(
     private val database: AppDatabase,
     val assets: AssetFiles,
-    private val settings: SettingsStore,
+    private val settings: SettingsStore
 ) {
     private val boards = database.boardDao()
     private val cards = database.cardDao()
     private val routines = database.routineDao()
     private val maintenance = database.maintenanceDao()
 
-    fun observeBoards(): Flow<List<Board>> = boards.observeBoards().map { list -> list.map { it.toDomain() } }
+    fun observeBoards(): Flow<List<Board>> = boards.observeBoards().map { list ->
+        list.map { it.toDomain() }
+    }
 
-    fun observeBoard(boardId: String): Flow<Board?> = boards.observeBoard(boardId).map { it?.toDomain() }
+    fun observeBoard(boardId: String): Flow<Board?> = boards.observeBoard(boardId).map {
+        it?.toDomain()
+    }
 
     fun observeCards(boardId: String): Flow<List<Card>> =
         cards.observeCards(boardId).map { list -> list.map { it.toDomain() } }
 
-    fun observeRoutine(routineId: String): Flow<Routine?> =
-        routines.observeRoutine(routineId).map { it?.toDomain() }
+    fun observeRoutine(routineId: String): Flow<Routine?> = routines.observeRoutine(routineId).map { it?.toDomain() }
 
     fun observeSteps(routineId: String): Flow<List<RoutineStep>> =
         routines.observeSteps(routineId).map { list -> list.map { it.toDomain() } }
@@ -62,7 +64,7 @@ class PranchaRepository(
         imageKind: ImageKind,
         emoji: String?,
         photoFile: String?,
-        audioFile: String? = null,
+        audioFile: String? = null
     ): Card {
         val cleanLabel = label.trim()
         require(cleanLabel.isNotEmpty()) { "Rótulo do cartão não pode ser vazio" }
@@ -78,7 +80,7 @@ class PranchaRepository(
             emoji = emoji,
             photoFile = photoFile,
             audioFile = audioFile,
-            position = position,
+            position = position
         )
         cards.upsert(card.toEntity())
         return card
@@ -110,15 +112,14 @@ class PranchaRepository(
         if (index < 0 || target !in siblings.indices) return
         val moved = siblings.removeAt(index)
         siblings.add(target, moved)
-        cards.upsertAll(siblings.mapIndexed { position, entity -> entity.copy(position = position) })
+        cards.upsertAll(
+            siblings.mapIndexed { position, entity ->
+                entity.copy(position = position)
+            }
+        )
     }
 
-    suspend fun addStep(
-        label: String,
-        imageKind: ImageKind,
-        emoji: String?,
-        photoFile: String?,
-    ): RoutineStep {
+    suspend fun addStep(label: String, imageKind: ImageKind, emoji: String?, photoFile: String?): RoutineStep {
         val cleanLabel = label.trim()
         require(cleanLabel.isNotEmpty()) { "Rótulo do passo não pode ser vazio" }
         val routineId = settings.current().activeRoutineId ?: SeedContent.ROUTINE_ID
@@ -131,7 +132,7 @@ class PranchaRepository(
             imageKind = imageKind,
             emoji = emoji,
             photoFile = photoFile,
-            position = position,
+            position = position
         )
         routines.upsertStep(step.toEntity())
         return step
@@ -161,14 +162,18 @@ class PranchaRepository(
         if (index < 0 || target !in siblings.indices) return
         val moved = siblings.removeAt(index)
         siblings.add(target, moved)
-        routines.upsertSteps(siblings.mapIndexed { position, entity -> entity.copy(position = position) })
+        routines.upsertSteps(
+            siblings.mapIndexed { position, entity ->
+                entity.copy(position = position)
+            }
+        )
     }
 
     suspend fun snapshot(): DomainSnapshot = DomainSnapshot(
         boards = boards.getAll().map { it.toDomain() },
         cards = cards.getAll().map { it.toDomain() },
         routines = routines.getAllRoutines().map { it.toDomain() },
-        routineSteps = routines.getAllSteps().map { it.toDomain() },
+        routineSteps = routines.getAllSteps().map { it.toDomain() }
     )
 
     suspend fun replaceAll(snapshot: DomainSnapshot) {
@@ -176,12 +181,15 @@ class PranchaRepository(
             boards = snapshot.boards.map { it.toEntity() },
             cards = snapshot.cards.map { it.toEntity() },
             routines = snapshot.routines.map { it.toEntity() },
-            steps = snapshot.routineSteps.map { it.toEntity() },
+            steps = snapshot.routineSteps.map { it.toEntity() }
         )
         settings.setActiveBoard(snapshot.boards.minByOrNull { it.position }?.id)
         settings.setActiveRoutine(snapshot.routines.firstOrNull()?.id)
         settings.setRoutineProgress(stepIndex = 0, epochDay = 0L)
-        val validPhotos = (snapshot.cards.mapNotNull { it.photoFile } + snapshot.routineSteps.mapNotNull { it.photoFile }).toSet()
+        val validPhotos = (
+            snapshot.cards.mapNotNull { it.photoFile } +
+                snapshot.routineSteps.mapNotNull { it.photoFile }
+            ).toSet()
         val validAudio = snapshot.cards.mapNotNull { it.audioFile }.toSet()
         assets.cleanupOrphans(validPhotos, validAudio)
     }

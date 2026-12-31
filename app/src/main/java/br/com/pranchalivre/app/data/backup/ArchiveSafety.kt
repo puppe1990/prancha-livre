@@ -18,7 +18,7 @@ object ArchiveSafety {
         }
         if (isManifestEntry(name) || isImageEntry(name) || isAudioEntry(name)) return
         throw ArchiveValidationException(
-            "Entrada fora da lista branca: '$name' (esperado manifest.json, images/*.webp|png|jpg ou audio/*.m4a)",
+            "Entrada fora da lista branca: '$name' (esperado manifest.json, images/*.webp|png|jpg ou audio/*.m4a)"
         )
     }
 
@@ -31,7 +31,9 @@ object ArchiveSafety {
     fun validateEntry(name: String, size: Long) {
         validateEntryName(name)
         if (size > MAX_ENTRY_BYTES) {
-            throw ArchiveValidationException("Entrada grande demais: '$name' tem $size bytes (máx $MAX_ENTRY_BYTES)")
+            throw ArchiveValidationException(
+                "Entrada grande demais: '$name' tem $size bytes (máx $MAX_ENTRY_BYTES)"
+            )
         }
     }
 
@@ -40,7 +42,9 @@ object ArchiveSafety {
             throw ArchiveValidationException("Zip com entradas demais: $entries (máx $MAX_ENTRIES)")
         }
         if (totalBytes > MAX_TOTAL_BYTES) {
-            throw ArchiveValidationException("Zip grande demais: $totalBytes bytes (máx $MAX_TOTAL_BYTES)")
+            throw ArchiveValidationException(
+                "Zip grande demais: $totalBytes bytes (máx $MAX_TOTAL_BYTES)"
+            )
         }
     }
 }

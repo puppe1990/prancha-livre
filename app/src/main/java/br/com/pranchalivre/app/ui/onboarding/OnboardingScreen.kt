@@ -35,9 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
@@ -64,7 +62,7 @@ fun OnboardingScreen(container: AppContainer) {
             repository = container.repository,
             settings = container.settings,
             speaker = container.speaker,
-            volumeProbe = container.volumeProbe,
+            volumeProbe = container.volumeProbe
         )
     }
     val step by vm.step.collectAsStateWithLifecycle()
@@ -86,12 +84,12 @@ fun OnboardingScreen(container: AppContainer) {
                     .fillMaxSize()
                     .safeDrawingPadding()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 20.dp),
+                    .padding(horizontal = 24.dp, vertical = 20.dp)
             ) {
                 Text(
                     text = "Passo ${step + 1} de 4",
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f)
                 )
                 Spacer(Modifier.height(12.dp))
                 when (step) {
@@ -105,7 +103,7 @@ fun OnboardingScreen(container: AppContainer) {
                         onBack = vm::back,
                         onRetry = vm::refreshVoice,
                         onOpenTtsSettings = { openTtsSettings(context) },
-                        onOpenSoundSettings = { openSoundSettings(context) },
+                        onOpenSoundSettings = { openSoundSettings(context) }
                     )
                     2 -> ContentStep(
                         selectedSeed = selectedSeed,
@@ -113,12 +111,12 @@ fun OnboardingScreen(container: AppContainer) {
                         onSeed = vm::setSeed,
                         onRoutine = vm::setRoutine,
                         onBack = vm::back,
-                        onContinue = vm::next,
+                        onContinue = vm::next
                     )
                     else -> PinStep(
                         finishing = finishing,
                         onBack = vm::back,
-                        onFinish = { pin, onError -> vm.finish(pin, onError) },
+                        onFinish = { pin, onError -> vm.finish(pin, onError) }
                     )
                 }
             }
@@ -137,13 +135,13 @@ private fun WelcomeStep(onNext: () -> Unit) {
     Text(
         text = "Prancha Livre",
         style = MaterialTheme.typography.displayLarge,
-        color = MaterialTheme.colorScheme.onBackground,
+        color = MaterialTheme.colorScheme.onBackground
     )
     Spacer(Modifier.height(8.dp))
     Text(
         text = "Prancha que fala e rotina visual para o dia a dia.",
         style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
     )
     Spacer(Modifier.height(28.dp))
     FeatureRow("Funciona sem internet", "Modo avião, consultório, carro.")
@@ -161,7 +159,7 @@ private fun WelcomeMotifTile(emoji: String) {
         modifier = Modifier.size(68.dp),
         shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Box(contentAlignment = Alignment.Center) {
             Pictogram(emoji = emoji, modifier = Modifier.size(44.dp))
@@ -176,19 +174,19 @@ private fun FeatureRow(title: String, detail: String) {
             modifier = Modifier
                 .padding(top = 8.dp)
                 .size(8.dp)
-                .background(color = PranchaColors.Marigold, shape = RoundedCornerShape(50)),
+                .background(color = PranchaColors.Marigold, shape = RoundedCornerShape(50))
         )
         Spacer(Modifier.size(12.dp))
         Column {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onBackground,
+                color = MaterialTheme.colorScheme.onBackground
             )
             Text(
                 text = detail,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -204,18 +202,18 @@ private fun VoiceStep(
     onBack: () -> Unit,
     onRetry: () -> Unit,
     onOpenTtsSettings: () -> Unit,
-    onOpenSoundSettings: () -> Unit,
+    onOpenSoundSettings: () -> Unit
 ) {
     Text(
         text = "Testar a voz",
         style = MaterialTheme.typography.headlineLarge,
-        color = MaterialTheme.colorScheme.onBackground,
+        color = MaterialTheme.colorScheme.onBackground
     )
     Spacer(Modifier.height(8.dp))
     Text(
         text = "O app fala pelo aparelho, sem internet. Vamos conferir se a voz em português está funcionando.",
         style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
     )
     Spacer(Modifier.height(24.dp))
 
@@ -225,7 +223,7 @@ private fun VoiceStep(
                 Surface(
                     modifier = Modifier.size(52.dp),
                     shape = RoundedCornerShape(50),
-                    color = PranchaColors.Ink,
+                    color = PranchaColors.Ink
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         SoundBars(color = PranchaColors.Marigold)
@@ -236,20 +234,20 @@ private fun VoiceStep(
                     Text(
                         text = "Voz do aparelho",
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
                         text = voiceStatusTitle(voiceState),
                         style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
             VoiceWaveform(
                 color = PranchaColors.Ink,
                 accent = PranchaColors.Marigold,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth()
             )
             Text(
                 text = if (tested && voiceState == VoiceState.READY) {
@@ -258,25 +256,28 @@ private fun VoiceStep(
                     voiceStatusDetail(voiceState)
                 },
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
 
     if (voiceState != VoiceState.READY) {
         Spacer(Modifier.height(12.dp))
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             OutlinedButton(
                 onClick = onOpenTtsSettings,
                 modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(12.dp)
             ) {
                 Text("Ajustes de voz")
             }
             OutlinedButton(
                 onClick = onRetry,
                 modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(12.dp)
             ) {
                 Text("Tentar de novo")
             }
@@ -287,12 +288,12 @@ private fun VoiceStep(
         Text(
             text = "O volume de mídia está no zero. Aumente o volume para ouvir a voz.",
             color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium
         )
         Spacer(Modifier.height(8.dp))
         OutlinedButton(
             onClick = onOpenSoundSettings,
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(12.dp)
         ) {
             Text("Abrir ajustes de som")
         }
@@ -303,14 +304,14 @@ private fun VoiceStep(
         text = "Ouvir teste",
         onClick = onTest,
         modifier = Modifier.fillMaxWidth(),
-        enabled = voiceState == VoiceState.READY,
+        enabled = voiceState == VoiceState.READY
     )
     Spacer(Modifier.height(12.dp))
     SecondaryBigButton(
         text = "Continuar",
         onClick = onContinue,
         modifier = Modifier.fillMaxWidth(),
-        enabled = voiceState == VoiceState.READY && tested,
+        enabled = voiceState == VoiceState.READY && tested
     )
     Spacer(Modifier.height(4.dp))
     TextButton(onClick = onBack) {
@@ -341,18 +342,18 @@ private fun ContentStep(
     onSeed: (Boolean) -> Unit,
     onRoutine: (Boolean) -> Unit,
     onBack: () -> Unit,
-    onContinue: () -> Unit,
+    onContinue: () -> Unit
 ) {
     Text(
         text = "O que começar",
         style = MaterialTheme.typography.headlineLarge,
-        color = MaterialTheme.colorScheme.onBackground,
+        color = MaterialTheme.colorScheme.onBackground
     )
     Spacer(Modifier.height(8.dp))
     Text(
         text = "Você pode editar tudo depois no modo cuidador.",
         style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
     )
     Spacer(Modifier.height(20.dp))
 
@@ -360,32 +361,32 @@ private fun ContentStep(
         selected = selectedSeed,
         title = "Vocabulário do dia a dia",
         subtitle = "29 cartões prontos: xixi, água, comer, folha, YouTube, casa…",
-        onClick = { onSeed(true) },
+        onClick = { onSeed(true) }
     )
     Spacer(Modifier.height(10.dp))
     ChoiceCard(
         selected = !selectedSeed,
         title = "Começar vazio",
         subtitle = "Eu mesmo monto os cartões no modo cuidador",
-        onClick = { onSeed(false) },
+        onClick = { onSeed(false) }
     )
     Spacer(Modifier.height(16.dp))
     SectionCard {
         Row(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
                     text = "Incluir rotina de exemplo",
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = "6 passos editáveis: Chegar, Comer, Folhas, Banho, McDonald's, Voltar para casa.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Spacer(Modifier.size(12.dp))
@@ -412,11 +413,11 @@ private fun ChoiceCard(selected: Boolean, title: String, subtitle: String, onCli
             BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
         } else {
             BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        },
+        }
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             RadioButton(selected = selected, onClick = onClick)
             Spacer(Modifier.size(8.dp))
@@ -424,13 +425,13 @@ private fun ChoiceCard(selected: Boolean, title: String, subtitle: String, onCli
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -441,7 +442,7 @@ private fun ChoiceCard(selected: Boolean, title: String, subtitle: String, onCli
 private fun PinStep(
     finishing: Boolean,
     onBack: () -> Unit,
-    onFinish: (pin: String, onError: (String) -> Unit) -> Unit,
+    onFinish: (pin: String, onError: (String) -> Unit) -> Unit
 ) {
     var pin by remember { mutableStateOf("") }
     var confirm by remember { mutableStateOf("") }
@@ -450,13 +451,14 @@ private fun PinStep(
     Text(
         text = "PIN do cuidador",
         style = MaterialTheme.typography.headlineLarge,
-        color = MaterialTheme.colorScheme.onBackground,
+        color = MaterialTheme.colorScheme.onBackground
     )
     Spacer(Modifier.height(8.dp))
     Text(
-        text = "Para sair do modo criança e mexer nos cartões, o adulto digita este PIN de 4 dígitos. Guarde bem: se esquecer, só recupera limpando os dados do app.",
+        text = "Para sair do modo criança e mexer nos cartões, o adulto digita este PIN de 4 dígitos. " +
+            "Guarde bem: se esquecer, só recupera limpando os dados do app.",
         style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
     )
     Spacer(Modifier.height(20.dp))
     OutlinedTextField(
@@ -470,7 +472,7 @@ private fun PinStep(
         visualTransformation = PasswordVisualTransformation(),
         singleLine = true,
         shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth()
     )
     Spacer(Modifier.height(12.dp))
     OutlinedTextField(
@@ -484,14 +486,14 @@ private fun PinStep(
         visualTransformation = PasswordVisualTransformation(),
         singleLine = true,
         shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth()
     )
     error?.let { message ->
         Spacer(Modifier.height(8.dp))
         Text(
             text = message,
             color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium
         )
     }
     Spacer(Modifier.height(24.dp))
@@ -508,7 +510,7 @@ private fun PinStep(
             }
         },
         modifier = Modifier.fillMaxWidth(),
-        enabled = !finishing,
+        enabled = !finishing
     )
     Spacer(Modifier.height(4.dp))
     TextButton(onClick = onBack, enabled = !finishing) {
@@ -527,16 +529,24 @@ private fun openSoundSettings(context: android.content.Context) {
     runCatching { context.startActivity(Intent(Settings.ACTION_SOUND_SETTINGS)) }
 }
 
-@Preview(name = "04-onboarding-voz", group = "readme", widthDp = 412, heightDp = 915, showBackground = true)
+@Preview(
+    name = "04-onboarding-voz",
+    group = "readme",
+    widthDp = 412,
+    heightDp = 915,
+    showBackground = true
+)
 @Composable
 fun OnboardingVozPreview() {
     PranchaLivreTheme(darkTheme = false) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Column(modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 20.dp)) {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 20.dp)
+            ) {
                 Text(
                     text = "Passo 2 de 4",
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f)
                 )
                 Spacer(Modifier.height(12.dp))
                 VoiceStep(
@@ -548,7 +558,7 @@ fun OnboardingVozPreview() {
                     onBack = {},
                     onRetry = {},
                     onOpenTtsSettings = {},
-                    onOpenSoundSettings = {},
+                    onOpenSoundSettings = {}
                 )
             }
         }
