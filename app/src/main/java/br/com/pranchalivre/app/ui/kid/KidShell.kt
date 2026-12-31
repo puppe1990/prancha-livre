@@ -1,13 +1,16 @@
 package br.com.pranchalivre.app.ui.kid
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
@@ -31,7 +35,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -47,6 +50,7 @@ import br.com.pranchalivre.app.platform.ChildMode
 import br.com.pranchalivre.app.speech.VoiceState
 import br.com.pranchalivre.app.ui.pranchaViewModel
 import br.com.pranchalivre.app.ui.routine.RoutineScreen
+import br.com.pranchalivre.app.ui.theme.PranchaColors
 import kotlinx.coroutines.withTimeoutOrNull
 
 private const val HOLD_TO_UNLOCK_MS = 1_500L
@@ -94,12 +98,12 @@ fun KidShell(
         }
     }
 
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(modifier = Modifier.fillMaxSize(), color = PranchaColors.Ink) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .safeDrawingPadding()
-                .padding(horizontal = 6.dp),
+                .padding(horizontal = 12.dp),
         ) {
             KidTopBar(
                 tab = tab,
@@ -112,15 +116,15 @@ fun KidShell(
                 voiceState == VoiceState.ERROR
             if (volumeMuted || voiceBroken) {
                 Surface(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                     shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    color = PranchaColors.InkRaised,
                 ) {
                     Text(
                         text = "Peça ajuda a um adulto: som desligado",
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = PranchaColors.Marigold,
                     )
                 }
             }
@@ -128,9 +132,9 @@ fun KidShell(
             if (lastSpoken.isNotBlank()) {
                 Text(
                     text = lastSpoken,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = PranchaColors.Cream.copy(alpha = 0.55f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.End,
@@ -179,16 +183,16 @@ internal fun KidTopBar(
     onHoldLock: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().height(48.dp),
+        modifier = Modifier.fillMaxWidth().height(56.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        KidTabButton(
+        KidTabItem(
             title = "Falar",
             selected = tab == KidTab.FALAR,
             modifier = Modifier.weight(1f),
             onClick = { onSelect(KidTab.FALAR) },
         )
-        KidTabButton(
+        KidTabItem(
             title = "Rotina",
             selected = tab == KidTab.ROTINA,
             modifier = Modifier.weight(1f),
@@ -212,42 +216,46 @@ internal fun KidTopBar(
             Icon(
                 imageVector = Icons.Default.Lock,
                 contentDescription = "Abrir modo cuidador",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
-                modifier = Modifier.size(20.dp),
+                tint = PranchaColors.Cream.copy(alpha = 0.34f),
+                modifier = Modifier.size(18.dp),
             )
         }
     }
 }
 
 @Composable
-private fun KidTabButton(
+private fun KidTabItem(
     title: String,
     selected: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val background = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent
-    val foreground = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
     Box(
-        modifier = modifier
-            .fillMaxHeight()
-            .padding(horizontal = 2.dp, vertical = 4.dp)
-            .clickable(onClick = onClick),
+        modifier = modifier.fillMaxHeight().clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Surface(
-            modifier = Modifier.fillMaxSize(),
-            shape = RoundedCornerShape(12.dp),
-            color = background,
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(
-                    text = title,
-                    color = foreground,
+            Text(
+                text = title,
+                color = if (selected) PranchaColors.Cream else PranchaColors.Cream.copy(alpha = 0.52f),
+                style = MaterialTheme.typography.titleMedium.copy(
                     fontSize = 18.sp,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                )
-            }
+                    fontWeight = FontWeight.Bold,
+                ),
+            )
+            Spacer(Modifier.height(4.dp))
+            Box(
+                modifier = Modifier
+                    .width(24.dp)
+                    .height(3.dp)
+                    .background(
+                        color = if (selected) PranchaColors.Marigold else androidx.compose.ui.graphics.Color.Transparent,
+                        shape = RoundedCornerShape(2.dp),
+                    ),
+            )
         }
     }
 }

@@ -21,6 +21,7 @@ import br.com.pranchalivre.app.ui.kid.KidBoard
 import br.com.pranchalivre.app.ui.kid.KidTab
 import br.com.pranchalivre.app.ui.kid.KidTopBar
 import br.com.pranchalivre.app.ui.routine.RoutineScreen
+import br.com.pranchalivre.app.ui.theme.PranchaColors
 import br.com.pranchalivre.app.ui.theme.PranchaLivreTheme
 
 @Preview(name = "01-falar", group = "readme", widthDp = 412, heightDp = 915, showBackground = true)
@@ -79,15 +80,15 @@ private fun PreviewKidFrame(
     lastSpoken: String,
     content: @Composable () -> Unit,
 ) {
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp)) {
+    Surface(modifier = Modifier.fillMaxSize(), color = PranchaColors.Ink) {
+        Column(modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
             KidTopBar(tab = tab, onSelect = {}, onHoldLock = {})
             if (lastSpoken.isNotBlank()) {
                 Text(
                     text = lastSpoken,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = PranchaColors.Cream.copy(alpha = 0.55f),
                     textAlign = TextAlign.End,
                     maxLines = 1,
                 )

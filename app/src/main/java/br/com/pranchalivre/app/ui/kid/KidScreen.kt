@@ -1,7 +1,5 @@
 package br.com.pranchalivre.app.ui.kid
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -11,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -38,6 +35,8 @@ import androidx.compose.ui.unit.sp
 import br.com.pranchalivre.app.data.assets.AssetFiles
 import br.com.pranchalivre.app.domain.Card
 import br.com.pranchalivre.app.ui.AssetImage
+import br.com.pranchalivre.app.ui.SoundBars
+import br.com.pranchalivre.app.ui.theme.PranchaColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -55,7 +54,7 @@ fun KidBoard(
                 text = "Sem cartões ainda.\nPeça a um adulto para abrir o cadeado e adicionar.",
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = PranchaColors.Cream.copy(alpha = 0.72f),
             )
         }
         return
@@ -74,9 +73,9 @@ fun KidBoard(
         LazyVerticalGrid(
             columns = GridCells.Fixed(columns),
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             items(cards, key = { it.id }) { card ->
                 CardTile(
@@ -107,51 +106,55 @@ private fun CardTile(
         }
     }
     val highlighted = active || flash
-    val background = if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
-    val foreground = if (highlighted) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
 
     Surface(
+        onClick = {
+            flash = true
+            scope.launch {
+                delay(600)
+                flash = false
+            }
+            onClick()
+        },
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 96.dp)
-            .testTag("card-${card.id}")
-            .clickable {
-                flash = true
-                scope.launch {
-                    delay(600)
-                    flash = false
-                }
-                onClick()
-            },
-        shape = RoundedCornerShape(16.dp),
-        color = background,
-        tonalElevation = if (highlighted) 0.dp else 1.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
+            .height(112.dp)
+            .testTag("card-${card.id}"),
+        shape = RoundedCornerShape(20.dp),
+        color = if (highlighted) PranchaColors.Marigold else PranchaColors.Cream,
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            AssetImage(
-                imageKind = card.imageKind,
-                emoji = card.emoji,
-                photoFile = card.photoFile,
-                assets = assets,
-                modifier = Modifier.fillMaxWidth().height(44.dp),
-                emojiSize = 36,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = card.label,
-                color = foreground,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-                lineHeight = 18.sp,
-            )
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                AssetImage(
+                    imageKind = card.imageKind,
+                    emoji = card.emoji,
+                    photoFile = card.photoFile,
+                    assets = assets,
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    emojiSize = 36,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = card.label,
+                    color = PranchaColors.Ink,
+                    fontSize = 19.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                    lineHeight = 21.sp,
+                )
+            }
+            if (highlighted) {
+                SoundBars(
+                    color = PranchaColors.Ink,
+                    modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                )
+            }
         }
     }
 }

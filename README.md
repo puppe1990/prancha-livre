@@ -11,7 +11,7 @@ App Android nativo de **comunicação alternativa (CAA) offline** para crianças
 
 ## O que tem no v1
 
-- **Falar:** grade responsiva de cartões com emoji ou foto; toque fala o cartão e interrompe o anterior; funciona em tela dividida.
+- **Falar:** grade responsiva de cartões com pictograma (OpenMoji nos 29 cartões seed) ou foto própria; toque fala o cartão e interrompe o anterior; funciona em tela dividida.
 - **Rotina:** passos do dia com "Agora" em destaque, botão "Feito ✓", tela "Fim" e reset automático em dia novo.
 - **Modo cuidador (PIN):** CRUD de cartões (foto da câmera/galeria, emoji, voz gravada até 5 s), edição da rotina (inclusive "puxar cartão"), teste de voz, "falar todas as figuras", volume, colunas, trava de tela, troca de PIN.
 - **Backup:** exportar/importar `.prancha.zip` (manifest versionado + imagens + áudios; import com prévia e backup automático do estado atual) e salvar PDF da prancha em A4.
@@ -25,7 +25,7 @@ Fora do v1: treino PECS gamificado, conta/sync/QR, timer visual por passo, relat
 | --- | --- | --- | --- |
 | <img src="docs/screenshots/falar.png" width="230" alt="Tela Falar: grade de cartões com destaque em água"> | <img src="docs/screenshots/rotina.png" width="230" alt="Tela Rotina: Chegar e Comer feitos, Folhas em destaque"> | <img src="docs/screenshots/modo-cuidador.png" width="230" alt="Modo cuidador"> | <img src="docs/screenshots/onboarding-voz.png" width="230" alt="Onboarding: teste de voz"> |
 
-Prints gerados dos próprios componentes Compose com `android preview render` (sem mockup).
+Prints gerados dos próprios componentes Compose com `android preview render` (sem mockup). Direção visual: papel quente, tinta profunda e um cartão marigold que "fala" — pictogramas OpenMoji, Atkinson Hyperlegible na interface e Fraunces nos títulos.
 
 ## Como usar
 
@@ -92,3 +92,9 @@ app/src/main/java/br/com/pranchalivre/app/
 
 - Spec: [`docs/superpowers/specs/2026-12-31-prancha-livre-design.md`](docs/superpowers/specs/2026-12-31-prancha-livre-design.md)
 - Plano: [`docs/superpowers/plans/2026-12-31-prancha-livre-v1.md`](docs/superpowers/plans/2026-12-31-prancha-livre-v1.md)
+
+## Créditos e licenças
+
+- **Pictogramas dos cartões seed:** [OpenMoji](https://openmoji.org/) — CC BY-SA 4.0 (`hfg-gmuend/openmoji`), em `app/src/main/res/drawable-nodpi/om_*.png`; licença em [`licenses/OpenMoji-CC-BY-SA-4.0.txt`](licenses/OpenMoji-CC-BY-SA-4.0.txt). O código do app não é derivado dos pictogramas.
+- **Fontes:** [Atkinson Hyperlegible](https://fonts.google.com/specimen/Atkinson+Hyperlegible) (Braille Institute of America) e [Fraunces](https://fonts.google.com/specimen/Fraunces) (The Fraunces Project Authors) — SIL Open Font License 1.1 ([`licenses/OFL-AtkinsonHyperlegible.txt`](licenses/OFL-AtkinsonHyperlegible.txt), [`licenses/OFL-Fraunces.txt`](licenses/OFL-Fraunces.txt)). A Fraunces foi instanciada estática (opsz 72, wght 600) a partir da variável do Google Fonts.
+- **Direção visual:** método [unslop](https://x.com/heydamir) de Damir Sokolovsky (CC BY 4.0).
