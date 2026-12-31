@@ -212,13 +212,8 @@ class AndroidSpeaker(context: Context) : Speaker {
         val deferred = externalDeferred ?: kotlinx.coroutines.CompletableDeferred()
         pending[utteranceId] = PendingSpeech(deferred, cardId)
         activeUtteranceId = utteranceId
-        if (waitForCompletion) {
-            _isSpeaking.value = true
-            _speakingCardId.value = cardId
-        } else {
-            _isSpeaking.value = true
-            _speakingCardId.value = cardId
-        }
+        _isSpeaking.value = true
+        _speakingCardId.value = cardId
         requestFocus()
         val params = Bundle()
         val code = engine.speak(text, TextToSpeech.QUEUE_FLUSH, params, utteranceId)
@@ -260,13 +255,10 @@ class AndroidSpeaker(context: Context) : Speaker {
         } catch (error: Exception) {
             runCatching { player?.release() }
             player = null
-            deferred.complete(false)
-            false.also { fallthrough ->
-                if (fallthrough) {
-                    clearSpeaking()
-                    abandonFocus()
-                }
-            }
+            clearSpeaking()
+            abandonFocus()
+            // Não completa o deferred: quem chamou ainda pode cair no TTS.
+            false
         }
     }
 

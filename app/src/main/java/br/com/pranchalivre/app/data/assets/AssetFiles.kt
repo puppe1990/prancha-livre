@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
+import androidx.core.graphics.scale
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -26,6 +27,8 @@ class AssetFiles(private val context: Context) {
     fun audioFile(name: String): File? = safeFile(audioDir, name)
 
     fun newAudioFile(): File = File(audioDir, "${UUID.randomUUID()}$AUDIO_EXTENSION")
+
+    fun newPhotoCaptureFile(): File = File(imagesDir, "capture-${UUID.randomUUID()}.jpg")
 
     fun backupsDir(): File = backupsDir
 
@@ -113,7 +116,7 @@ class AssetFiles(private val context: Context) {
         val scale = maxSide.toFloat() / largest
         val width = (bitmap.width * scale).toInt().coerceAtLeast(1)
         val height = (bitmap.height * scale).toInt().coerceAtLeast(1)
-        val scaled = Bitmap.createScaledBitmap(bitmap, width, height, true)
+        val scaled = bitmap.scale(width, height)
         if (scaled != bitmap) bitmap.recycle()
         return scaled
     }
