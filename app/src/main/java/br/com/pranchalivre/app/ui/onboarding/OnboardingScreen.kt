@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -46,6 +47,7 @@ import br.com.pranchalivre.app.speech.VoiceState
 import br.com.pranchalivre.app.ui.BigButton
 import br.com.pranchalivre.app.ui.SectionCard
 import br.com.pranchalivre.app.ui.pranchaViewModel
+import br.com.pranchalivre.app.ui.theme.PranchaLivreTheme
 
 @Composable
 fun OnboardingScreen(container: AppContainer) {
@@ -325,4 +327,26 @@ private fun PinStep(
         enabled = !finishing,
     )
     TextButton(onClick = onBack, enabled = !finishing) { Text("Voltar") }
+}
+
+@Preview(name = "04-onboarding-voz", group = "readme", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+fun OnboardingVozPreview() {
+    PranchaLivreTheme(darkTheme = false) {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(modifier = Modifier.fillMaxSize().padding(20.dp)) {
+                VoiceStep(
+                    voiceState = VoiceState.READY,
+                    tested = true,
+                    volumeMuted = false,
+                    onTest = {},
+                    onContinue = {},
+                    onBack = {},
+                    onRetry = {},
+                    onOpenTtsSettings = {},
+                    onOpenSoundSettings = {},
+                )
+            }
+        }
+    }
 }

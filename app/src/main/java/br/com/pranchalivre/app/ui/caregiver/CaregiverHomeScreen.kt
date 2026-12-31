@@ -31,8 +31,11 @@ fun CaregiverHomeScreen(
     onVoice: () -> Unit,
     onSettings: () -> Unit,
     onBackToKid: () -> Unit,
+    handleBack: Boolean = true,
 ) {
-    BackHandler(onBack = onBackToKid)
+    if (handleBack) {
+        BackHandler(onBack = onBackToKid)
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         ScreenHeader(title = "Modo cuidador", onBack = onBackToKid)

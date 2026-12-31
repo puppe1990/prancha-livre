@@ -51,7 +51,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 private const val HOLD_TO_UNLOCK_MS = 1_500L
 
-private enum class KidTab { FALAR, ROTINA }
+internal enum class KidTab { FALAR, ROTINA }
 
 @Composable
 fun KidShell(
@@ -101,45 +101,11 @@ fun KidShell(
                 .safeDrawingPadding()
                 .padding(horizontal = 6.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                KidTabButton(
-                    title = "Falar",
-                    selected = tab == KidTab.FALAR,
-                    modifier = Modifier.weight(1f),
-                    onClick = { tab = KidTab.FALAR },
-                )
-                KidTabButton(
-                    title = "Rotina",
-                    selected = tab == KidTab.ROTINA,
-                    modifier = Modifier.weight(1f),
-                    onClick = { tab = KidTab.ROTINA },
-                )
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .pointerInput(Unit) {
-                            awaitEachGesture {
-                                awaitFirstDown(requireUnconsumed = false)
-                                var liftedEarly = false
-                                val finished = withTimeoutOrNull(HOLD_TO_UNLOCK_MS) {
-                                    liftedEarly = waitForUpOrCancellation() != null
-                                }
-                                if (finished == null && !liftedEarly) showPin = true
-                            }
-                        },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Lock,
-                        contentDescription = "Abrir modo cuidador",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-            }
+            KidTopBar(
+                tab = tab,
+                onSelect = { tab = it },
+                onHoldLock = { showPin = true },
+            )
 
             val voiceBroken = voiceState == VoiceState.LANGUAGE_MISSING ||
                 voiceState == VoiceState.ENGINE_MISSING ||
@@ -203,6 +169,53 @@ fun KidShell(
                 onUnlocked()
             },
         )
+    }
+}
+
+@Composable
+internal fun KidTopBar(
+    tab: KidTab,
+    onSelect: (KidTab) -> Unit,
+    onHoldLock: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        KidTabButton(
+            title = "Falar",
+            selected = tab == KidTab.FALAR,
+            modifier = Modifier.weight(1f),
+            onClick = { onSelect(KidTab.FALAR) },
+        )
+        KidTabButton(
+            title = "Rotina",
+            selected = tab == KidTab.ROTINA,
+            modifier = Modifier.weight(1f),
+            onClick = { onSelect(KidTab.ROTINA) },
+        )
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false)
+                        var liftedEarly = false
+                        val finished = withTimeoutOrNull(HOLD_TO_UNLOCK_MS) {
+                            liftedEarly = waitForUpOrCancellation() != null
+                        }
+                        if (finished == null && !liftedEarly) onHoldLock()
+                    }
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Default.Lock,
+                contentDescription = "Abrir modo cuidador",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+                modifier = Modifier.size(20.dp),
+            )
+        }
     }
 }
 

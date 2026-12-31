@@ -19,6 +19,14 @@ App Android nativo de **comunicação alternativa (CAA) offline** para crianças
 
 Fora do v1: treino PECS gamificado, conta/sync/QR, timer visual por passo, relatórios, múltiplos perfis, iOS e publicação na Play Store.
 
+## Prints
+
+| Falar | Rotina | Modo cuidador | Onboarding |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/falar.png" width="230" alt="Tela Falar: grade de cartões com destaque em água"> | <img src="docs/screenshots/rotina.png" width="230" alt="Tela Rotina: Chegar e Comer feitos, Folhas em destaque"> | <img src="docs/screenshots/modo-cuidador.png" width="230" alt="Modo cuidador"> | <img src="docs/screenshots/onboarding-voz.png" width="230" alt="Onboarding: teste de voz"> |
+
+Prints gerados dos próprios componentes Compose com `android preview render` (sem mockup).
+
 ## Como usar
 
 1. Instale o APK no aparelho Android 8+.
