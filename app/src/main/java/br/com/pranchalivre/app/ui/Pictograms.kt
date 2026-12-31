@@ -1,6 +1,21 @@
 package br.com.pranchalivre.app.ui
 
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
 import br.com.pranchalivre.app.R
+import br.com.pranchalivre.app.data.assets.AssetFiles
+import br.com.pranchalivre.app.domain.ImageKind
 
 /**
  * Pictogramas OpenMoji (CC BY-SA 4.0) usados nos cartões seed.
@@ -45,4 +60,68 @@ private val pictogramByEmoji: Map<String, Int> = mapOf(
 fun pictogramForEmoji(emoji: String?): Int? {
     val clean = emoji?.trim()?.removeSuffix("\uFE0F") ?: return null
     return pictogramByEmoji[clean] ?: pictogramByEmoji[emoji?.trim() ?: clean]
+}
+
+@Composable
+fun Pictogram(emoji: String?, modifier: Modifier = Modifier, emojiSize: Int = 40) {
+    val drawable = pictogramForEmoji(emoji)
+    if (drawable != null) {
+        Image(
+            painter = painterResource(drawable),
+            contentDescription = null,
+            modifier = modifier,
+            contentScale = ContentScale.Fit
+        )
+        return
+    }
+    EmojiFallback(emoji = emoji, modifier = modifier, emojiSize = emojiSize)
+}
+
+@Composable
+fun AssetImage(
+    imageKind: ImageKind,
+    emoji: String?,
+    photoFile: String?,
+    assets: AssetFiles,
+    modifier: Modifier = Modifier,
+    emojiSize: Int = 40
+) {
+    val photoBitmap = rememberPhotoBitmap(photoFile, assets, imageKind)
+    if (photoBitmap != null) {
+        Image(
+            bitmap = photoBitmap.asImageBitmap(),
+            contentDescription = null,
+            modifier = modifier,
+            contentScale = ContentScale.Fit
+        )
+        return
+    }
+    if (imageKind == ImageKind.EMOJI) {
+        Pictogram(emoji = emoji, modifier = modifier, emojiSize = emojiSize)
+        return
+    }
+    EmojiFallback(emoji = emoji, modifier = modifier, emojiSize = emojiSize)
+}
+
+@Composable
+private fun rememberPhotoBitmap(photoFile: String?, assets: AssetFiles, imageKind: ImageKind) =
+    if (imageKind != ImageKind.PHOTO || photoFile == null) {
+        null
+    } else {
+        val file = remember(photoFile) { assets.imageFile(photoFile) }
+        remember(photoFile, file?.lastModified()) {
+            file?.takeIf { it.isFile }?.let { BitmapFactory.decodeFile(it.absolutePath) }
+        }
+    }
+
+@Composable
+private fun EmojiFallback(emoji: String?, modifier: Modifier, emojiSize: Int) {
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        Text(
+            text = emoji?.takeIf { it.isNotBlank() } ?: "?",
+            fontSize = emojiSize.sp,
+            textAlign = TextAlign.Center,
+            lineHeight = (emojiSize * 1.15f).sp
+        )
+    }
 }

@@ -1,8 +1,5 @@
 package br.com.pranchalivre.app.ui.caregiver
 
-import android.content.Context
-import android.content.Intent
-import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import br.com.pranchalivre.app.platform.openSoundSettings
+import br.com.pranchalivre.app.platform.openTtsSettings
 import br.com.pranchalivre.app.speech.VoiceState
 import br.com.pranchalivre.app.ui.BigButton
 import br.com.pranchalivre.app.ui.ScreenHeader
@@ -197,15 +196,4 @@ private fun voiceStateLabel(state: VoiceState): String = when (state) {
     VoiceState.LANGUAGE_MISSING -> "Voz pt-BR não instalada"
     VoiceState.ENGINE_MISSING -> "Motor de voz indisponível"
     VoiceState.ERROR -> "Erro no motor de voz"
-}
-
-private fun openTtsSettings(context: Context) {
-    val opened = runCatching {
-        context.startActivity(Intent("com.android.settings.TTS_SETTINGS"))
-    }.isSuccess
-    if (!opened) runCatching { context.startActivity(Intent(Settings.ACTION_SETTINGS)) }
-}
-
-private fun openSoundSettings(context: Context) {
-    runCatching { context.startActivity(Intent(Settings.ACTION_SOUND_SETTINGS)) }
 }

@@ -5,8 +5,8 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.pranchalivre.app.AppContainer
-import br.com.pranchalivre.app.data.backup.BoardPdfWriter
 import br.com.pranchalivre.app.data.backup.PranchaArchive
+import br.com.pranchalivre.app.data.backup.PranchaBackupService
 import br.com.pranchalivre.app.data.settings.AppSettings
 import br.com.pranchalivre.app.domain.Card
 import br.com.pranchalivre.app.domain.ImageKind
@@ -15,7 +15,6 @@ import br.com.pranchalivre.app.domain.RoutineStep
 import br.com.pranchalivre.app.speech.TestResult
 import br.com.pranchalivre.app.speech.VoiceState
 import java.time.LocalDate
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,7 +24,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CaregiverViewModel(private val container: AppContainer) : ViewModel() {
@@ -35,6 +33,7 @@ class CaregiverViewModel(private val container: AppContainer) : ViewModel() {
     private val speaker = container.speaker
     private val volumeProbe = container.volumeProbe
     private val archive = container.archive
+    private val backupService = PranchaBackupService(archive, repository, assets)
 
     val settings: StateFlow<AppSettings> = settingsStore.flow
         .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
@@ -324,15 +323,7 @@ class CaregiverViewModel(private val container: AppContainer) : ViewModel() {
 
     fun exportTo(uri: Uri, resolver: ContentResolver) {
         viewModelScope.launch {
-            val result = runCatching {
-                withContext(Dispatchers.IO) {
-                    val output = resolver.openOutputStream(uri)
-                        ?: throw IllegalStateException(
-                            "Não foi possível abrir o arquivo de destino"
-                        )
-                    output.use { archive.exportTo(it) }
-                }
-            }
+            val result = runCatching { backupService.exportTo(uri, resolver) }
             _message.value = result.fold(
                 { "Backup exportado" },
                 { "Falha ao exportar: ${it.message}" }
@@ -342,34 +333,25 @@ class CaregiverViewModel(private val container: AppContainer) : ViewModel() {
 
     fun previewImport(bytes: ByteArray, onResult: (PranchaArchive.ImportPreview) -> Unit, onError: (String) -> Unit) {
         viewModelScope.launch {
-            val result = runCatching { withContext(Dispatchers.IO) { archive.preview(bytes) } }
+            val result = runCatching { backupService.preview(bytes) }
             result.onSuccess(onResult).onFailure { onError(it.message ?: "Arquivo inválido") }
         }
     }
 
     fun importFrom(bytes: ByteArray, onDone: () -> Unit) {
         viewModelScope.launch {
-            val result = runCatching { withContext(Dispatchers.IO) { archive.importFrom(bytes) } }
-            result.onSuccess {
-                _message.value = "Backup importado"
-                onDone()
-            }.onFailure {
-                _message.value = "Falha ao importar: ${it.message}"
-            }
+            runCatching { backupService.importFrom(bytes) }
+                .onSuccess {
+                    _message.value = "Backup importado"
+                    onDone()
+                }
+                .onFailure { _message.value = "Falha ao importar: ${it.message}" }
         }
     }
 
     fun savePdf(uri: Uri, resolver: ContentResolver) {
         viewModelScope.launch {
-            val result = runCatching {
-                withContext(Dispatchers.IO) {
-                    val output = resolver.openOutputStream(uri)
-                        ?: throw IllegalStateException(
-                            "Não foi possível abrir o arquivo de destino"
-                        )
-                    output.use { BoardPdfWriter(repository, assets).writeTo(it) }
-                }
-            }
+            val result = runCatching { backupService.savePdf(uri, resolver) }
             _message.value = result.fold(
                 { "PDF salvo" },
                 { "Falha ao salvar PDF: ${it.message}" }
